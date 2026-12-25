@@ -1,0 +1,3206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; frame-src https://drive.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.facebook.com https://www.tiktok.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://drive.google.com https://lh3.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="no-referrer">
+    <title>موثُوق | أمان وخصُوصية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --radius-card: 18px;
+            --radius-bar: 20px;
+            --radius-btn: 14px;
+            --radius-pill: 999px;
+            --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+            --font-main: 'Almarai', sans-serif;
+            --msg-scale: 1;
+        }
+
+        :root[data-theme="light"] {
+            --bg-body: #f8fafc; --bg-surface: rgba(255, 255, 255, 0.94); --bg-input: rgba(255, 255, 255, 0.98);
+            --bg-chip: rgba(15, 23, 42, 0.05); --text-primary: #000000; --text-secondary: #334155;
+            --msg-user-bg: #0f172a; --msg-user-text: #ffffff; --msg-ai-bg: rgba(255, 255, 255, 0.99);
+            --msg-ai-text: #000000; --dot-color: #000000;
+            --border-color: #cbd5e1; --shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.12);
+            --accent: #2563eb; --accent-hover: #1d4ed8; --accent-glow: rgba(37, 99, 235, 0.16);
+            --danger: #ef4444; --danger-glow: rgba(239, 68, 68, 0.24); --icon-hover: #f1f5f9;
+            --timer-bg: rgba(15, 23, 42, 0.05); --canvas-opacity: 0.65;
+            --card-header-bg: rgba(248, 250, 252, 0.95);
+            --vault-bg: #f4f7fb; --vault-surface: #ffffff; --vault-header: #eef3f9;
+            --vault-border: #d8e1ec; --vault-accent: #0f766e; --vault-accent-soft: rgba(15, 118, 110, 0.12);
+            --success: #059669; --success-glow: rgba(5, 150, 105, 0.24);
+        }
+
+        :root[data-theme="dark"] {
+            --bg-body: #050505; --bg-surface: rgba(18, 18, 18, 0.94); --bg-input: rgba(20, 20, 22, 0.98);
+            --bg-chip: rgba(255, 255, 255, 0.07); --text-primary: #ffffff; --text-secondary: #cbd5e1;
+            --msg-user-bg: #ffffff; --msg-user-text: #000000; --msg-ai-bg: rgba(22, 22, 25, 0.98);
+            --msg-ai-text: #f8fafc; --dot-color: #f8fafc;
+            --border-color: #2b2b30; --shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.78);
+            --accent: #3b82f6; --accent-hover: #60a5fa; --accent-glow: rgba(59, 130, 246, 0.22);
+            --danger: #ef4444; --danger-glow: rgba(239, 68, 68, 0.28); --icon-hover: #1f1f24;
+            --timer-bg: rgba(255, 255, 255, 0.06); --canvas-opacity: 0.85;
+            --card-header-bg: rgba(24, 24, 28, 0.96);
+            --vault-bg: #0b1017; --vault-surface: #121923; --vault-header: #101722;
+            --vault-border: #233044; --vault-accent: #14b8a6; --vault-accent-soft: rgba(20, 184, 166, 0.16);
+            --success: #10b981; --success-glow: rgba(16, 185, 129, 0.28);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main) !important; -webkit-tap-highlight-color: transparent; }
+        input, button, textarea, select { font-family: var(--font-main) !important; }
+        html, body { height: 100dvh; width: 100%; overflow: hidden; }
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea, .msg-content { user-select: text; -webkit-user-select: text; }
+        #smartBgCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: var(--canvas-opacity); will-change: transform; }
+        body > *:not(#smartBgCanvas) { position: relative; z-index: 1; }
+
+        .top-header { padding: clamp(10px, 2vw, 14px) clamp(14px, 3vw, 22px); display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1000px; margin: 0 auto; z-index: 20; flex-shrink: 0; gap: 10px; }
+        .brand-logo-wrap { display: flex; align-items: center; gap: 2px; user-select: none; }
+        .brand-text-group { display: flex; flex-direction: column; align-items: flex-start; width: fit-content; }
+        .brand-title { display: inline-block; font-size: clamp(1.38rem, 2.8vw, 1.65rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.4px; color: var(--text-primary); white-space: nowrap; }
+        .brand-sub { display: inline-block; font-size: 0.76rem; font-weight: 700; line-height: 1.2; color: var(--text-secondary); margin-top: 2px; white-space: nowrap; transform-origin: right center; }
+        .brand-bar-icon { width: 19px; height: 19px; fill: none; stroke: var(--accent); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; margin-right: -2px; margin-bottom: 10px; }
+
+        .header-controls { display: flex; align-items: center; gap: 8px; }
+        .font-sizer {
+            display: inline-flex; align-items: center; background: var(--bg-surface); border: 1px solid var(--border-color);
+            border-radius: var(--radius-pill); padding: 3px 4px; gap: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+        }
+        .font-btn {
+            border: 1px solid transparent; background: var(--bg-chip); color: var(--text-primary); height: 30px; min-width: 30px;
+            padding: 0 7px; border-radius: var(--radius-pill); font-size: 0.95rem; font-weight: 800;
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .font-btn.pct-btn { background: transparent; font-size: 0.72rem; font-variant-numeric: tabular-nums; color: var(--text-secondary); padding: 0 5px; }
+        .font-btn:hover { background: var(--accent-glow); color: var(--accent); border-color: rgba(59, 130, 246, 0.35); }
+        .theme-icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color); background-color: var(--bg-surface); color: var(--text-primary); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .theme-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+        .main-wrapper { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 820px; margin: 0 auto; padding: 0 clamp(10px, 2.2vw, 18px) 8px; overflow: hidden; position: relative; }
+        .messages-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding-bottom: 8px; position: relative; }
+        .messages-stage::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 24px; background: linear-gradient(to bottom, var(--bg-body), transparent); z-index: 2; pointer-events: none; opacity: 0.75; }
+        .chat-messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px 4px; scrollbar-width: none; scroll-behavior: smooth; }
+        .chat-messages::-webkit-scrollbar { display: none; }
+
+        .scroll-top-btn {
+            position: absolute; right: 12px; bottom: 76px; z-index: 15; width: 42px; height: 42px; border-radius: 50%;
+            border: 1px solid var(--border-color); background: var(--bg-input); color: var(--accent);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25); display: flex; align-items: center; justify-content: center;
+            cursor: pointer; opacity: 0; transform: translateY(10px) scale(0.88); pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.2s var(--ease-spring), background-color 0.2s ease, color 0.2s ease;
+        }
+        .scroll-top-btn.visible { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+        .scroll-top-btn:hover { background: var(--accent); color: #fff; }
+        .scroll-top-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+        .message {
+            max-width: min(94%, 720px); padding: 13px 16px 11px 16px; border-radius: var(--radius-card);
+            line-height: 1.56; font-size: calc(clamp(0.98rem, 1.72vw, 1.05rem) * var(--msg-scale));
+            position: relative; display: flex; flex-direction: column; gap: 9px;
+            animation: riseUp 0.28s var(--ease-spring) forwards; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        @keyframes riseUp { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .message.evaporating { animation: evaporateUp 1.1s var(--ease-smooth) forwards !important; pointer-events: none; }
+        @keyframes evaporateUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 45% { opacity: 0.5; transform: translateY(-22px) scale(1.01); } 100% { opacity: 0; transform: translateY(-60px) scale(0.92); margin-top: -54px; padding-top: 0; padding-bottom: 0; } }
+
+        .message.user {
+            background-color: var(--msg-user-bg); color: var(--msg-user-text);
+            align-self: flex-start; border-bottom-right-radius: 4px; font-weight: 700;
+            border: 1px solid var(--border-color);
+        }
+        .message.user .msg-content { color: var(--msg-user-text); display: block; opacity: 1; visibility: visible; }
+        .message.ai { background-color: var(--msg-ai-bg); color: var(--msg-ai-text); align-self: flex-end; border-bottom-left-radius: 4px; border: 1px solid var(--border-color); }
+
+        .ai-card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+        .ai-card-title { font-weight: 800; font-size: 1em; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+
+        .report-dot {
+            width: 9px; height: 9px; border-radius: 50%; background: var(--dot-color);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot-color) 18%, transparent);
+            flex-shrink: 0; display: inline-block;
+        }
+
+        .msg-content { word-break: break-word; font-weight: 700; font-size: 1em; line-height: 1.58; color: var(--msg-ai-text); }
+        .msg-content:empty { display: none; }
+        .msg-content.digital-active { text-shadow: 0 0 8px var(--accent-glow); }
+        .smart-lead { font-weight: 700; font-size: 1em; color: var(--msg-ai-text); margin-bottom: 6px; padding-right: 9px; border-right: 3px solid var(--dot-color); line-height: 1.56; }
+        .smart-p { font-weight: 700; font-size: 1em; margin-bottom: 6px; line-height: 1.58; color: var(--msg-ai-text); }
+        .smart-p:last-child { margin-bottom: 0; }
+        .smart-list { font-weight: 700; font-size: 1em; margin: 5px 0 6px; padding-right: 18px; display: flex; flex-direction: column; gap: 5px; color: var(--msg-ai-text); }
+        .smart-list li { font-weight: 700; font-size: 1em; line-height: 1.56; }
+        .smart-list li::marker { color: var(--dot-color); font-weight: 800; }
+
+        .msg-footer { display: flex; align-items: center; gap: 6px; margin-top: 2px; width: 100%; }
+        .msg-copy-btn {
+            display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 8px;
+            border: 1px solid var(--border-color); background: var(--bg-chip); color: var(--text-primary);
+            font-size: 0.68rem; font-weight: 800; cursor: pointer; flex-shrink: 0; line-height: 1;
+        }
+        .msg-copy-btn:hover { background: var(--icon-hover); border-color: var(--accent); }
+        .msg-copy-btn.copied { color: #10b981; border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.14); }
+        .msg-copy-btn svg { width: 10.5px; height: 10.5px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+        .verdict-chip {
+            flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 4px 10px; border-radius: 9px; font-size: 0.72rem; font-weight: 800;
+            border: 1.5px solid var(--border-color); background: var(--bg-chip); color: var(--text-secondary);
+            opacity: 0; transform: scaleX(0.96); transition: opacity 0.28s ease, transform 0.3s var(--ease-spring);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .verdict-chip.visible { opacity: 1; transform: scaleX(1); }
+        .verdict-icon-wrap { width: 15px; height: 15px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .verdict-icon-wrap svg { width: 9px; height: 9px; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+        .verdict-pct {
+            font-size: 0.68rem; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+            background: rgba(128, 128, 128, 0.18); font-variant-numeric: tabular-nums; flex-shrink: 0;
+        }
+        .verdict-chip.true { color: #059669; border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.14); }
+        :root[data-theme="dark"] .verdict-chip.true { color: #34d399; }
+        .verdict-chip.true .verdict-icon-wrap { background: #10b981; color: #ffffff; }
+        .verdict-chip.true .verdict-pct { background: rgba(16, 185, 129, 0.22); }
+        .verdict-chip.rumor { color: #dc2626; border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.14); }
+        :root[data-theme="dark"] .verdict-chip.rumor { color: #f87171; }
+        .verdict-chip.rumor .verdict-icon-wrap { background: #ef4444; color: #ffffff; }
+        .verdict-chip.rumor .verdict-pct { background: rgba(239, 68, 68, 0.22); }
+        .verdict-chip.uncertain { color: #d97706; border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.14); }
+        :root[data-theme="dark"] .verdict-chip.uncertain { color: #fbbf24; }
+        .verdict-chip.uncertain .verdict-icon-wrap { background: #f59e0b; color: #111827; }
+        .verdict-chip.uncertain .verdict-pct { background: rgba(245, 158, 11, 0.22); }
+
+        .msg-media-after { display: none; grid-template-columns: 1fr; gap: 10px; margin-top: 4px; width: 100%; }
+        .msg-media-after.visible { display: grid; animation: riseUp 0.28s var(--ease-spring) forwards; }
+        .msg-media-after.multi-media { grid-template-columns: 1fr; }
+
+        .image-square-card {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: #050608;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .image-blur-backdrop {
+            position: absolute;
+            inset: -24px;
+            width: calc(100% + 48px);
+            height: calc(100% + 48px);
+            object-fit: cover;
+            filter: blur(26px) saturate(1.3) brightness(0.42);
+            transform: scale(1.16);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .msg-media-img {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: transparent;
+            display: block;
+            cursor: zoom-in;
+        }
+
+        .video-square-card {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: #050608;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .video-blur-backdrop {
+            position: absolute;
+            inset: -24px;
+            width: calc(100% + 48px);
+            height: calc(100% + 48px);
+            object-fit: cover;
+            filter: blur(26px) saturate(1.3) brightness(0.42);
+            transform: scale(1.16);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .msg-media-video {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: transparent;
+            display: block;
+            cursor: pointer;
+        }
+        .msg-media-iframe.drive-clean {
+            width: 100%;
+            height: calc(100% + 140px) !important;
+            margin-top: -70px !important;
+            margin-bottom: -70px !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            border: 0;
+            background: transparent;
+        }
+
+        .media-expand-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 6;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            background: rgba(8, 12, 20, 0.72);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            transition: transform 0.18s var(--ease-spring), background-color 0.18s ease, border-color 0.18s ease;
+        }
+        .media-expand-btn:hover {
+            background: var(--accent);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: scale(1.07);
+        }
+        .media-expand-btn:active { transform: scale(0.95); }
+        .media-expand-btn svg {
+            width: 17px;
+            height: 17px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .msg-media-item { position: relative; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+        .msg-media-note { font-size: 0.72rem; color: var(--text-secondary); font-weight: 700; }
+        .msg-media-dl-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border-color);
+            background: var(--bg-chip); color: var(--text-primary); font-size: 0.75rem;
+            font-weight: 800; text-decoration: none; cursor: pointer; transition: all 0.16s ease;
+        }
+        .msg-media-dl-btn:hover { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+        .msg-media-dl-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+        .msg-media-doc {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px;
+            border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-chip);
+            font-size: 0.84rem; font-weight: 800;
+        }
+        .msg-media-doc-name { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .msg-attachments-list { display: flex; flex-direction: column; gap: 6px; }
+        .msg-attachment { display: flex; align-items: center; gap: 10px; padding: 8px 11px; border-radius: 12px; background: rgba(128, 128, 128, 0.14); font-size: 0.88em; }
+        .msg-attachment img { width: 48px; height: 48px; border-radius: 9px; object-fit: contain; background: rgba(0,0,0,0.08); flex-shrink: 0; }
+        .msg-attachment-icon { width: 44px; height: 44px; border-radius: 9px; background: var(--bg-chip); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.15rem; }
+        .msg-attachment-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+
+        .typing-cursor { display: inline; border-right: 2.5px solid var(--accent); margin-right: 2px; padding-right: 1px; animation: blinkCursor 0.75s infinite; }
+        @keyframes blinkCursor { 0%, 49% { border-color: var(--accent); } 50%, 100% { border-color: transparent; } }
+        .msg-timer {
+            font-size: 0.64rem; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; gap: 3px;
+            padding: 3px 6.5px; border-radius: 8px; background-color: var(--timer-bg);
+            border: 1px solid var(--border-color); color: var(--text-primary); font-variant-numeric: tabular-nums; flex-shrink: 0;
+        }
+        .message.user .msg-timer { background-color: rgba(128, 128, 128, 0.2); border-color: rgba(255, 255, 255, 0.14); color: inherit; opacity: 0.85; margin-right: auto; }
+        .msg-timer svg { width: 9.5px; height: 9.5px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+        .msg-timer.ending { color: #ef4444; opacity: 1; border-color: rgba(239, 68, 68, 0.55); }
+
+        .typing-indicator { display: none; align-self: flex-end; background-color: var(--msg-ai-bg); border: 1px solid var(--border-color); padding: 10px 15px; border-radius: 16px; border-bottom-left-radius: 4px; color: var(--text-secondary); font-size: 0.92rem; font-weight: 700; margin-top: 4px; align-items: center; gap: 9px; }
+        .typing-dots { display: inline-flex; align-items: center; gap: 4px; }
+        .typing-dots span { width: 6px; height: 6px; border-radius: 50%; background-color: var(--accent); animation: typingBounce 1.3s infinite ease-in-out both; }
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; } .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce { 0%, 80%, 100% { transform: scale(0.55); opacity: 0.4; } 40% { transform: scale(1.1); opacity: 1; } }
+
+        .center-bar-zone { width: 100%; padding: 4px 0 0; z-index: 12; position: relative; flex-shrink: 0; }
+        .voice-wave-bar { display: none; align-items: center; justify-content: space-between; gap: 10px; background-color: var(--bg-input); border: 1px solid var(--border-color); border-bottom: none; border-radius: 16px 16px 0 0; padding: 10px 15px; }
+        .voice-wave-bar.active { display: flex; }
+        .voice-wave-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+        .wave-bars { display: inline-flex; align-items: center; gap: 3px; height: 18px; flex-shrink: 0; }
+        .wave-bars span { width: 3.5px; height: 6px; border-radius: var(--radius-pill); background-color: var(--accent); animation: wavePulse 0.85s infinite ease-in-out; }
+        .wave-bars span:nth-child(2) { animation-delay: 0.1s; height: 10px; } .wave-bars span:nth-child(3) { animation-delay: 0.22s; height: 16px; } .wave-bars span:nth-child(4) { animation-delay: 0.34s; height: 9px; } .wave-bars span:nth-child(5) { animation-delay: 0.46s; height: 15px; } .wave-bars span:nth-child(6) { animation-delay: 0.16s; height: 7px; }
+        @keyframes wavePulse { 0%, 100% { transform: scaleY(0.45); opacity: 0.55; } 50% { transform: scaleY(1.25); opacity: 1; } }
+        .voice-live-caption { font-size: 0.86rem; font-weight: 700; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .voice-stop-chip { border: 1px solid var(--border-color); background: var(--bg-chip); color: var(--text-primary); border-radius: var(--radius-pill); padding: 4px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
+        .attachment-preview { display: none; flex-direction: column; gap: 8px; background-color: var(--bg-input); border: 1px solid var(--border-color); border-bottom: none; border-radius: 16px 16px 0 0; padding: 9px 14px; }
+        .attachment-preview.active { display: flex; }
+        .attachment-preview-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .attachment-preview-count { font-size: 0.82rem; font-weight: 800; color: var(--accent); }
+        .attachment-preview-actions { display: flex; align-items: center; gap: 6px; }
+        .add-more-att-btn { border: 1px solid var(--border-color); background: var(--bg-chip); color: var(--text-primary); border-radius: 999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 800; cursor: pointer; }
+        .attachment-preview-strip { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+        .attachment-preview-strip::-webkit-scrollbar { display: none; }
+        .att-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 11px; background: var(--bg-chip); border: 1px solid var(--border-color); flex-shrink: 0; max-width: 190px; }
+        .att-chip img { width: 34px; height: 34px; border-radius: 7px; object-fit: cover; flex-shrink: 0; }
+        .att-chip-name { font-size: 0.78rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .att-chip-del { border: none; background: rgba(239,68,68,0.88); color: #fff; width: 18px; height: 18px; border-radius: 50%; font-size: 0.68rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .remove-file-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-color); background: var(--bg-chip); color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .plus-menu { position: absolute; bottom: calc(100% + 12px); right: 0; width: min(264px, 88vw); background-color: var(--bg-input); border: 1px solid var(--border-color); border-radius: 18px; box-shadow: var(--shadow); padding: 7px; display: flex; flex-direction: column; gap: 4px; z-index: 30; opacity: 0; transform: translateY(14px) scale(0.92); transform-origin: bottom right; pointer-events: none; transition: opacity 0.22s var(--ease-spring), transform 0.26s var(--ease-spring); }
+        .plus-menu.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+        .plus-menu-btn { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 12px; border: none; background: transparent; color: var(--text-primary); font-size: 0.95rem; font-weight: 700; cursor: pointer; text-align: right; width: 100%; }
+        .plus-menu-btn:hover { background-color: var(--icon-hover); }
+        .plus-menu-btn svg { width: 19px; height: 19px; stroke: var(--accent); fill: none; stroke-width: 2; flex-shrink: 0; }
+
+        .chat-input-form {
+            display: flex; align-items: center; min-height: 68px;
+            background-color: var(--bg-input); border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-bar); padding: 8px 10px; box-shadow: var(--shadow); gap: 9px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .chat-input-form.has-top-bar { border-top-left-radius: 6px; border-top-right-radius: 6px; }
+        .chat-input-form:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+        .action-icon-btn { width: 48px; height: 48px; border-radius: var(--radius-btn); border: 1px solid var(--border-color); background-color: var(--bg-chip); color: var(--text-primary); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .action-icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; transition: transform 0.3s var(--ease-spring); }
+        .action-icon-btn.active-plus { border-color: var(--accent); background-color: var(--accent-glow); color: var(--accent); }
+        .action-icon-btn.active-plus svg { transform: rotate(135deg); }
+        .action-icon-btn.recording { background-color: var(--danger); border-color: var(--danger); color: #fff; animation: micPulse 1.3s infinite ease-in-out; }
+        @keyframes micPulse { 0%, 100% { box-shadow: 0 0 0 0 var(--danger-glow); } 50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } }
+
+        .chat-input-form input[type="text"] { flex: 1; min-width: 0; border: none; background: transparent; color: var(--text-primary); font-size: clamp(1.04rem, 2.2vw, 1.16rem); font-weight: 600; padding: 10px 8px; outline: none; }
+        .send-btn { background-color: var(--accent); color: #fff; border: none; width: 52px; height: 48px; border-radius: var(--radius-btn); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .send-btn:hover { background-color: var(--accent-hover); }
+        .send-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+        .below-bar-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 18px; user-select: none; }
+        .below-bar-welcome h2 { font-size: clamp(0.95rem, 1.9vw, 1.08rem); font-weight: 800; color: var(--text-primary); }
+        .below-bar-welcome p { margin-top: 4px; font-size: clamp(0.76rem, 1.4vw, 0.84rem); font-weight: 700; color: var(--text-secondary); }
+        .bottom-spacer { flex: 0.55; pointer-events: none; }
+        .main-wrapper.has-messages .below-bar-welcome, .main-wrapper.has-messages .bottom-spacer { display: none; }
+
+        .vault-modal { position: fixed; inset: 0; background: rgba(4, 9, 17, 0.82); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); z-index: 500; }
+        .vault-modal.open { display: flex; }
+        .vault-card { position: relative; width: min(640px, 100%); height: min(92dvh, 780px); max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px); background: var(--vault-bg); border: 1px solid var(--vault-border); border-radius: 24px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45); }
+        .vault-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: linear-gradient(135deg, var(--vault-header), var(--vault-surface)); border-bottom: 1px solid var(--vault-border); flex-shrink: 0; }
+        .vault-close-btn {
+            width: 38px; height: 38px; border-radius: 12px;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            background: rgba(239, 68, 68, 0.14);
+            color: #ef4444;
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0;
+            transition: transform 0.18s var(--ease-spring), background-color 0.18s ease, color 0.18s ease;
+        }
+        .vault-close-btn:hover { background: #ef4444; color: #ffffff; transform: scale(1.06); }
+        .vault-close-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+        .vault-header-title { display: flex; align-items: center; gap: 11px; }
+        .vault-header-icon { width: 38px; height: 38px; border-radius: 12px; background: var(--vault-accent-soft); border: 1px solid color-mix(in srgb, var(--vault-accent) 32%, transparent); color: var(--vault-accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .vault-header-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+        .vault-header-title strong { font-size: 1.02rem; font-weight: 800; display: block; line-height: 1.25; }
+        .vault-header-title span { font-size: 0.72rem; color: var(--text-secondary); font-weight: 700; }
+        .vault-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 9px 14px; background: var(--vault-header); border-bottom: 1px solid var(--vault-border); flex-shrink: 0; }
+        .vault-tab-btn { border: 1px solid var(--vault-border); background: var(--vault-surface); color: var(--text-secondary); border-radius: 13px; padding: 9px 12px; font-size: 0.83rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: all 0.2s var(--ease-smooth); }
+        .vault-tab-btn.active { background: linear-gradient(135deg, var(--vault-accent), #0d9488); border-color: transparent; color: #ffffff; box-shadow: 0 6px 18px var(--vault-accent-soft); }
+        .vault-tab-count { font-size: 0.7rem; padding: 1px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.2); font-variant-numeric: tabular-nums; }
+        .vault-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
+        .vault-panel { display: none; flex-direction: column; gap: 12px; }
+        .vault-panel.active { display: flex; animation: fadePanel 0.2s var(--ease-smooth); }
+        @keyframes fadePanel { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .vault-field-group { display: flex; flex-direction: column; gap: 5px; }
+        .vault-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; color: var(--text-secondary); }
+        .vault-card textarea, .vault-card select, .vault-card input[type="text"], .vault-card input[type="number"] { width: 100%; background: var(--vault-surface); color: var(--text-primary); border: 1px solid var(--vault-border); border-radius: 13px; padding: 10px 13px; font-size: 0.92rem; font-weight: 600; outline: none; transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+        .vault-card textarea:focus, .vault-card select:focus, .vault-card input[type="text"]:focus, .vault-card input[type="number"]:focus { border-color: var(--vault-accent); box-shadow: 0 0 0 3px var(--vault-accent-soft); }
+        .vault-card textarea { min-height: 100px; line-height: 1.55; resize: vertical; }
+        .vault-row { display: flex; gap: 8px; align-items: center; }
+
+        .vault-search-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+        .vault-search-wrap input { width: 100%; padding-right: 44px; padding-left: 36px; border-radius: 14px; background: var(--vault-surface); border-color: var(--vault-border); }
+        .vault-search-ico { position: absolute; right: 14px; width: 18px; height: 18px; stroke: var(--vault-accent); fill: none; stroke-width: 2.3; pointer-events: none; }
+        .vault-search-clear { position: absolute; left: 9px; width: 24px; height: 24px; border-radius: 50%; border: none; background: var(--bg-chip); color: var(--text-secondary); font-size: 0.74rem; font-weight: 800; cursor: pointer; display: none; align-items: center; justify-content: center; }
+        .vault-search-clear.visible { display: inline-flex; }
+
+        .clock-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+        .clock-chip { border: 1px solid var(--vault-border); background: var(--vault-surface); color: var(--text-primary); border-radius: var(--radius-pill); padding: 5px 13px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.16s ease; }
+        .clock-chip.active { background: var(--vault-accent); border-color: var(--vault-accent); color: #fff; }
+        .clock-picker-wrap { background: var(--vault-surface); border: 1px solid var(--vault-border); border-radius: 15px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .clock-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .clock-field { display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--vault-bg); border: 1px solid var(--vault-border); border-radius: 12px; padding: 6px 4px; }
+        .clock-field label { font-size: 0.68rem; color: var(--text-secondary); font-weight: 800; }
+        .clock-stepper { display: flex; align-items: center; justify-content: center; gap: 3px; width: 100%; }
+        .step-btn { width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--vault-border); background: var(--vault-surface); color: var(--text-primary); font-size: 0.9rem; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .clock-field input { text-align: center; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 0.94rem; padding: 2px; border: none !important; background: transparent !important; width: 34px !important; box-shadow: none !important; }
+        .expiry-preview { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.74rem; font-weight: 700; color: var(--text-secondary); padding: 6px 11px; border-radius: 10px; background: var(--vault-accent-soft); border: 1px solid color-mix(in srgb, var(--vault-accent) 28%, transparent); }
+        .expiry-preview strong { color: var(--vault-accent); font-variant-numeric: tabular-nums; }
+        .upload-zone { border: 1.5px dashed var(--vault-border); border-radius: 15px; padding: 13px; background: var(--vault-surface); text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: border-color 0.18s ease, background-color 0.18s ease; }
+        .upload-zone:hover { border-color: var(--vault-accent); background: var(--vault-accent-soft); }
+        .upload-zone svg { width: 22px; height: 22px; stroke: var(--vault-accent); fill: none; stroke-width: 2; }
+        .upload-progress-wrap { display: none; flex-direction: column; gap: 5px; }
+        .upload-progress-wrap.active { display: flex; }
+        .upload-progress-header { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 800; color: var(--vault-accent); }
+        .upload-progress-bar { width: 100%; height: 8px; border-radius: 99px; background: var(--vault-surface); overflow: hidden; }
+        .upload-progress-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--vault-accent), #38bdf8, #34d399); transition: width 0.25s ease; }
+        .vault-media-panel { display: none; flex-direction: column; gap: 7px; padding: 9px; border-radius: 14px; border: 1px solid var(--vault-border); background: var(--vault-surface); }
+        .vault-media-panel.active { display: flex; }
+        .vault-media-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.78rem; font-weight: 800; }
+        .vault-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 7px; }
+        .vault-media-card { position: relative; border-radius: 11px; overflow: hidden; border: 1px solid var(--vault-border); min-height: 92px; background: var(--vault-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; gap: 4px; }
+        .vault-media-card img, .vault-media-card video { width: 100%; height: auto; max-height: 120px; object-fit: contain; display: block; border-radius: 7px; }
+        .vault-media-doc-badge { font-size: 0.72rem; font-weight: 800; color: var(--text-primary); text-align: center; word-break: break-all; padding: 8px 4px; }
+        .vault-media-del { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(239, 68, 68, 0.92); color: #fff; font-size: 0.72rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; }
+        .vault-status { font-size: 0.8rem; color: var(--vault-accent); min-height: 16px; font-weight: 700; }
+        .vault-list { display: flex; flex-direction: column; gap: 7px; }
+        .vault-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 13px; background: var(--vault-surface); border: 1px solid var(--vault-border); font-size: 0.82rem; transition: border-color 0.16s ease, transform 0.16s ease; }
+        .vault-item:hover { border-color: color-mix(in srgb, var(--vault-accent) 45%, var(--vault-border)); }
+        .vault-item.editing-active { border-color: var(--vault-accent); box-shadow: 0 0 0 2px var(--vault-accent-soft); }
+        .vault-item-meta { display: flex; flex-direction: column; min-width: 0; gap: 3px; flex: 1; }
+        .vault-item-sub { font-size: 0.73rem; color: var(--text-secondary); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .vault-item-ttl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--vault-accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+        .vault-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; animation: livePulse 1s infinite ease-in-out; }
+        @keyframes livePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
+        .faq-presets-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .faq-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 13px; border-radius: 13px; background: var(--vault-surface); border: 1px solid var(--vault-border); font-size: 0.82rem; font-weight: 700; }
+        .vault-footer { flex-shrink: 0; padding: 11px 14px; background: var(--vault-header); border-top: 1px solid var(--vault-border); display: flex; flex-direction: column; gap: 7px; }
+        .vault-actions { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: center; }
+        .vault-btn { border: 1px solid var(--vault-border); background: var(--vault-surface); color: var(--text-primary); border-radius: 12px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 0.84rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; transition: all 0.16s ease; }
+        .vault-btn:hover { border-color: var(--vault-accent); }
+        .vault-btn.primary { background: var(--vault-accent); border-color: var(--vault-accent); color: #fff; }
+        .vault-btn.danger { color: #ef4444; border-color: rgba(239, 68, 68, 0.35); }
+        .vault-btn.icon-only { width: 36px; height: 36px; padding: 0; }
+
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 9990;
+            display: none;
+            flex-direction: column;
+            background: rgba(3, 6, 12, 0.94);
+            backdrop-filter: blur(12px);
+        }
+        .lightbox.open { display: flex; }
+        .lightbox-toolbar {
+            position: fixed;
+            top: max(14px, env(safe-area-inset-top));
+            left: 16px;
+            right: 16px;
+            z-index: 10025;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            pointer-events: none;
+        }
+        .lightbox-title {
+            color: #ffffff;
+            font-size: 0.86rem;
+            font-weight: 800;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(10, 14, 24, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            pointer-events: auto;
+            max-width: 60vw;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .lightbox-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            pointer-events: auto;
+        }
+        .lightbox-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(10, 14, 24, 0.84);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+        }
+        .lightbox-btn:hover {
+            background: var(--accent);
+            border-color: rgba(255, 255, 255, 0.65);
+            transform: scale(1.06);
+        }
+        #lightboxCloseBtn:hover {
+            background: var(--danger);
+        }
+        .lightbox-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .lightbox-stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; padding: 0; position: relative; }
+        .lightbox-stage .video-square-card,
+        .lightbox-stage .image-square-card { width: 100%; height: 100%; max-width: 100vw; max-height: 100%; aspect-ratio: auto; border-radius: 0; border: 0; position: relative; }
+        .lightbox-stage iframe { width: 100%; height: 100%; max-width: 100vw; max-height: 100%; border-radius: 0; background: #050608; border: 0; }
+        .lightbox-stage iframe.msg-media-iframe.drive-clean {
+            width: 100% !important;
+            height: 100% !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        .lightbox-stage img { width: 100%; height: 100%; max-width: 100vw; max-height: 100%; object-fit: contain; border-radius: 0; background: transparent; }
+        .embed-expand-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 8;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            pointer-events: auto;
+        }
+
+        .tx-plaque-overlay { position: fixed; inset: 0; z-index: 900; display: none; align-items: center; justify-content: center; background: rgba(4, 9, 17, 0.56); backdrop-filter: blur(6px); }
+        .tx-plaque-overlay.open { display: flex; }
+        .tx-plaque { background: var(--vault-surface); border: 1px solid var(--vault-border); border-radius: 24px; padding: 24px 30px; display: flex; flex-direction: column; align-items: center; gap: 11px; min-width: 230px; box-shadow: 0 22px 54px rgba(0,0,0,0.48); animation: plaqueIn 0.34s var(--ease-spring) both; }
+        @keyframes plaqueIn { from { opacity: 0; transform: scale(0.84) translateY(12px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .tx-plaque-ring { position: relative; width: 66px; height: 66px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .tx-plaque.success .tx-plaque-ring { background: rgba(16, 185, 129, 0.14); color: #10b981; animation: ringPulseSuccess 1.4s var(--ease-spring) both; }
+        .tx-plaque.success .tx-plaque-ring::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2.5px solid transparent;
+            border-top-color: #10b981;
+            border-right-color: rgba(16, 185, 129, 0.45);
+            animation: ringSpin 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .tx-plaque.error .tx-plaque-ring { background: rgba(239, 68, 68, 0.16); color: #ef4444; }
+        @keyframes ringSpin { 0% { transform: rotate(-135deg) scale(0.85); opacity: 0.2; } 100% { transform: rotate(225deg) scale(1.06); opacity: 1; } }
+        @keyframes ringPulseSuccess { 0% { transform: scale(0.72); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); } 55% { transform: scale(1.09); box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+        .tx-plaque-svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+        .tx-plaque-check-path { stroke-dasharray: 56; stroke-dashoffset: 56; animation: checkDraw 0.55s 0.14s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        @keyframes checkDraw { to { stroke-dashoffset: 0; } }
+        .tx-plaque-title { font-size: 1.06rem; font-weight: 800; }
+        .tx-plaque-sub { font-size: 0.82rem; color: var(--text-secondary); font-weight: 700; display: none; }
+
+        @media (min-width: 1024px) {
+            .main-wrapper { max-width: 920px; }
+            .message { max-width: 78%; }
+            .msg-media-after.multi-media { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .top-header { padding: 8px 12px; }
+            .brand-title { font-size: 1.32rem; }
+            .brand-sub { font-size: 0.68rem; }
+            .main-wrapper { padding: 0 8px 6px; }
+            .message { max-width: 97%; padding: 11px 12px 9px; border-radius: 15px; }
+            .msg-media-after.multi-media { grid-template-columns: 1fr; }
+            .chat-input-form { min-height: 62px; padding: 6px 8px; gap: 6px; }
+            .action-icon-btn, .send-btn { width: 42px; height: 42px; border-radius: 12px; }
+            .msg-footer { flex-wrap: wrap; gap: 5px; }
+            .verdict-chip { font-size: 0.68rem; padding: 3px 8px; }
+        }
+
+        @media (max-width: 520px) {
+            .vault-modal { padding: 4px; }
+            .vault-card { height: 96dvh; border-radius: 18px; }
+            .clock-picker { grid-template-columns: repeat(2, 1fr); }
+            .font-btn { min-width: 26px; height: 28px; }
+            .vault-actions { grid-template-columns: repeat(2, 1fr); }
+            .vault-actions .primary { grid-column: 1 / -1; order: -1; width: 100%; }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<canvas id="smartBgCanvas"></canvas>
+
+<header class="top-header">
+    <div class="brand-logo-wrap">
+        <div class="brand-text-group">
+            <span class="brand-title" id="brandTitle">موثُوق</span>
+            <span class="brand-sub" id="brandSub">أمان وخصوصية</span>
+        </div>
+        <svg class="brand-bar-icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </div>
+
+    <div class="header-controls">
+        <div class="font-sizer" aria-label="حجم الخط">
+            <button type="button" class="font-btn" onclick="changeFontScale(-0.1)" title="تصغير الخط">−</button>
+            <button type="button" class="font-btn pct-btn" id="fontPctBtn" onclick="changeFontScale(0, true)" title="الافتراضي">100%</button>
+            <button type="button" class="font-btn" onclick="changeFontScale(0.1)" title="تكبير الخط">+</button>
+        </div>
+        <button class="theme-icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="تبديل المظهر"></button>
+    </div>
+</header>
+
+<main class="main-wrapper" id="mainWrapper">
+    <div class="messages-stage">
+        <div class="chat-messages" id="chatBox"></div>
+        <button type="button" class="scroll-top-btn" id="scrollTopBtn" onclick="scrollChatToTop()" aria-label="رفع الكلام للأعلى" title="رفع الكلام للأعلى">
+            <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        </button>
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots"><span></span><span></span><span></span></div>
+            <span>موثُوق يفحص التطابق بدقة...</span>
+        </div>
+    </div>
+
+    <div class="center-bar-zone" id="centerBarZone">
+        <div class="voice-wave-bar" id="voiceWaveBar">
+            <div class="voice-wave-left">
+                <div class="wave-bars"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <span class="voice-live-caption" id="voiceLiveCaption">جاري الاستماع...</span>
+            </div>
+            <button type="button" class="voice-stop-chip" onclick="stopVoiceInput()">إيقاف</button>
+        </div>
+
+        <div class="attachment-preview" id="attachmentPreview">
+            <div class="attachment-preview-top">
+                <span class="attachment-preview-count" id="attachmentPreviewCount">0 مرفق</span>
+                <div class="attachment-preview-actions">
+                    <button type="button" class="add-more-att-btn" onclick="pickFile('image/*,video/*,.pdf,application/pdf')">+ إضافة مرفق</button>
+                    <button type="button" class="remove-file-btn" onclick="clearAttachment()">✕</button>
+                </div>
+            </div>
+            <div class="attachment-preview-strip" id="attachmentPreviewStrip"></div>
+        </div>
+
+        <div class="plus-menu" id="plusMenu">
+            <button type="button" class="plus-menu-btn" onclick="pickFile('image/*')">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>التحقق من صورة</span>
+            </button>
+            <button type="button" class="plus-menu-btn" onclick="pickFile('video/*')">
+                <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                <span>التحقق من فيديو</span>
+            </button>
+            <button type="button" class="plus-menu-btn" onclick="pickFile('.pdf,application/pdf,.doc,.docx,.txt,.csv')">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>التحقق من مستند</span>
+            </button>
+        </div>
+
+        <input type="file" id="fileInput" hidden multiple onchange="handleFileChange(event)">
+
+        <form class="chat-input-form" id="chatForm" onsubmit="sendMessage(event)">
+            <button type="button" class="action-icon-btn" id="plusBtn" onclick="togglePlusMenu(event)" aria-label="المرفقات">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <input type="text" id="userInput" placeholder="تحقّق ..." autocomplete="off">
+            <button type="button" class="action-icon-btn" id="micBtn" onclick="toggleVoiceInput()" aria-label="بحث صوتي">
+                <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            </button>
+            <button type="submit" class="send-btn" id="sendBtn" aria-label="إرسال">
+                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+        </form>
+
+        <div class="below-bar-welcome">
+            <h2>مرحباً بك في موثُوق</h2>
+            <p>تثبّت من الأخبار المتداولة</p>
+        </div>
+    </div>
+
+    <div class="bottom-spacer"></div>
+</main>
+
+<!-- لوحة التحكم -->
+<div class="vault-modal" id="vaultModal" aria-hidden="true" onclick="if(event.target===this)closeVault()">
+    <div class="vault-card">
+        <div class="vault-header">
+            <div class="vault-header-title">
+                <div class="vault-header-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </div>
+                <div>
+                    <strong>لوحة التحكم الذكية</strong>
+                    <span>إدارة الأخبار والإجابات — موثُوق</span>
+                </div>
+            </div>
+            <button type="button" class="vault-close-btn" id="vaultCloseBtn" onclick="closeVault()" aria-label="إغلاق لوحة التحكم" title="إغلاق">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <div class="vault-tabs">
+            <button type="button" class="vault-tab-btn active" id="tabNewsBtn" onclick="switchVaultTab('news')">
+                <span>الأخبار والتحقق</span>
+                <span class="vault-tab-count" id="newsCountBadge">0</span>
+            </button>
+            <button type="button" class="vault-tab-btn" id="tabFaqBtn" onclick="switchVaultTab('faq')">
+                <span>الأسئلة والأتمتة الذكية</span>
+                <span class="vault-tab-count" id="faqCountBadge">0</span>
+            </button>
+        </div>
+
+        <div class="vault-body" id="vaultBody">
+            <div class="vault-panel active" id="panelNews">
+                <div class="vault-field-group">
+                    <label class="vault-label" for="vaultTitle"><span>عنوان الخبر</span></label>
+                    <input type="text" id="vaultTitle" placeholder="عنوان مختصر وواضح للخبر...">
+                </div>
+
+                <div class="vault-field-group">
+                    <label class="vault-label" for="vaultText"><span>تفاصيل الخبر</span></label>
+                    <textarea id="vaultText" rows="4" placeholder="اكتب تفاصيل الخبر الخام..." oninput="autoSuggestKeywords()"></textarea>
+                </div>
+
+                <div class="vault-field-group">
+                    <label class="vault-label" for="vaultKeywords"><span>الكلمات المفتاحية</span></label>
+                    <div class="vault-row">
+                        <input type="text" id="vaultKeywords" placeholder="كلمات مرتبطة (مفصولة بفاصلة)">
+                        <button type="button" class="vault-btn" onclick="autoSuggestKeywords(true)"><span>ربط ذكي</span></button>
+                    </div>
+                </div>
+
+                <div class="vault-field-group">
+                    <label class="vault-label" for="vaultVerdict"><span>حكم التحقق</span></label>
+                    <select id="vaultVerdict">
+                        <option value="true">صحيح وموثّق</option>
+                        <option value="rumor">إشاعة مضلّلة</option>
+                        <option value="uncertain">غير مؤكد / قيد التحقق</option>
+                    </select>
+                </div>
+
+                <div class="vault-field-group">
+                    <div class="vault-label"><span>مدة بقاء الخبر (حذف تلقائي)</span></div>
+                    <div class="clock-presets" id="clockPresets">
+                        <button type="button" class="clock-chip" onclick="applyClockPreset('1h', this)">ساعة</button>
+                        <button type="button" class="clock-chip active" onclick="applyClockPreset('1d', this)">يوم</button>
+                        <button type="button" class="clock-chip" onclick="applyClockPreset('7d', this)">أسبوع</button>
+                        <button type="button" class="clock-chip" onclick="applyClockPreset('30d', this)">شهر</button>
+                        <button type="button" class="clock-chip" onclick="applyClockPreset('365d', this)">عام</button>
+                        <button type="button" class="clock-chip" onclick="applyClockPreset('forever', this)">دائم</button>
+                    </div>
+                    <div class="clock-picker-wrap" id="clockPickerWrap">
+                        <div class="clock-picker" id="clockPicker">
+                            <div class="clock-field">
+                                <label>أيام</label>
+                                <div class="clock-stepper">
+                                    <button type="button" class="step-btn" onclick="stepTtl('ttlDays', -1, 0, 3650)">-</button>
+                                    <input type="number" id="ttlDays" min="0" value="1" oninput="updateExpiryPreview()">
+                                    <button type="button" class="step-btn" onclick="stepTtl('ttlDays', 1, 0, 3650)">+</button>
+                                </div>
+                            </div>
+                            <div class="clock-field">
+                                <label>ساعات</label>
+                                <div class="clock-stepper">
+                                    <button type="button" class="step-btn" onclick="stepTtl('ttlHours', -1, 0, 23)">-</button>
+                                    <input type="number" id="ttlHours" min="0" max="23" value="0" oninput="updateExpiryPreview()">
+                                    <button type="button" class="step-btn" onclick="stepTtl('ttlHours', 1, 0, 23)">+</button>
+                                </div>
+                            </div>
+                            <div class="clock-field">
+                                <label>دقائق</label>
+                                <div class="clock-stepper">
+                                    <button type="button" class="step-btn" onclick="stepTtl('ttlMinutes', -1, 0, 59)">-</button>
+                                    <input type="number" id="ttlMinutes" min="0" max="59" value="0" oninput="updateExpiryPreview()">
+                                    <button type="button" class="step-btn" onclick="stepTtl('ttlMinutes', 1, 0, 59)">+</button>
+                                </div>
+                            </div>
+                            <div class="clock-field">
+                                <label>ثواني</label>
+                                <div class="clock-stepper">
+                                    <button type="button" class="step-btn" onclick="stepTtl('ttlSeconds', -1, 0, 59)">-</button>
+                                    <input type="number" id="ttlSeconds" min="0" max="59" value="0" oninput="updateExpiryPreview()">
+                                    <button type="button" class="step-btn" onclick="stepTtl('ttlSeconds', 1, 0, 59)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="expiry-preview">
+                            <span>موعد الانتهاء التلقائي:</span>
+                            <strong id="expiryPreviewText">—</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vault-field-group">
+                    <input type="file" id="vaultFile" hidden multiple accept="image/*,video/*,.pdf,application/pdf" onchange="handleVaultFileSelect(event)">
+                    <div class="upload-zone" id="vaultUploadZone" onclick="document.getElementById('vaultFile').click()">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <div style="font-weight:800;font-size:0.86rem;">اضغط لإرفاق صورة أو فيديو أو PDF</div>
+                        <div style="font-size:0.74rem;color:var(--text-secondary);">حتى 8 مرفقات مرجعية للخبر الواحد</div>
+                    </div>
+                </div>
+
+                <div class="vault-field-group">
+                    <label class="vault-label" for="vaultVideoUrlInput"><span>إضف رابطاً</span></label>
+                    <div class="vault-row">
+                        <input type="text" id="vaultVideoUrlInput" placeholder="https://..." autocomplete="off">
+                        <button type="button" class="vault-btn" onclick="addVaultExternalVideoUrl()"><span>+ إضافة رابط</span></button>
+                    </div>
+                </div>
+
+                <div class="upload-progress-wrap" id="vaultProgressWrap">
+                    <div class="upload-progress-header">
+                        <span id="vaultProgressLabel">جاري المعالجة والتحميل...</span>
+                        <span id="vaultProgressPct">0%</span>
+                    </div>
+                    <div class="upload-progress-bar">
+                        <div class="upload-progress-fill" id="vaultProgressFill"></div>
+                    </div>
+                </div>
+
+                <div class="vault-media-panel" id="vaultMediaPanel">
+                    <div class="vault-media-toolbar">
+                        <span id="vaultMediaCount">المرفقات (0)</span>
+                        <div style="display:flex;gap:6px;">
+                            <button type="button" class="vault-btn" style="padding:4px 9px;font-size:0.74rem;" onclick="addMoreVaultMedia()">+ إضافة</button>
+                            <button type="button" class="vault-btn danger" style="padding:4px 9px;font-size:0.74rem;" onclick="removeAllVaultMedia()">حذف الكل</button>
+                        </div>
+                    </div>
+                    <div class="vault-media-grid" id="vaultMediaGrid"></div>
+                </div>
+
+                <div class="vault-search-wrap">
+                    <svg class="vault-search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="vaultSearchInput" aria-label="بحث" oninput="onVaultSearchInput()" autocomplete="off">
+                    <button type="button" class="vault-search-clear" id="vaultSearchClearBtn" onclick="clearVaultSearch()" title="مسح">✕</button>
+                </div>
+
+                <div class="vault-list" id="vaultRecentList"></div>
+            </div>
+
+            <div class="vault-panel" id="panelFaq">
+                <div class="faq-presets-bar">
+                    <span class="vault-label" style="margin-left:2px;">قوالب جاهزة:</span>
+                    <button type="button" class="clock-chip" onclick="fillFaqPreset('greeting')">الحال والتحية</button>
+                    <button type="button" class="clock-chip" onclick="fillFaqPreset('how')">كيف أتحقق؟</button>
+                    <button type="button" class="clock-chip" onclick="fillFaqPreset('privacy')">الخصوصية</button>
+                    <button type="button" class="clock-chip" onclick="resetFaqForm()">+ عبارة جديدة</button>
+                </div>
+
+                <div class="vault-field-group">
+                    <label class="vault-label" for="faqQuestions">العبارات أو الكلمات المفتاحية (افصل بينها بفاصلة أو سطر)</label>
+                    <input type="text" id="faqQuestions" placeholder="مثال: كيف حالك, شخبارك, واش راك, سلام, مرحبا">
+                </div>
+
+                <div class="vault-field-group">
+                    <label class="vault-label" for="faqAnswer">الإجابة المعتمدة</label>
+                    <textarea id="faqAnswer" rows="3" placeholder="مثال: بخير والحمد لله، أهلاً بك في موثُوق. اكتب الخبر أو أرفق صورة للتحقق."></textarea>
+                </div>
+
+                <div class="faq-toggle-row">
+                    <span>تفعيل هذه العبارة في المحادثة</span>
+                    <select id="faqEnabled" style="width:auto;padding:5px 10px;">
+                        <option value="true">مفعّل</option>
+                        <option value="false">معطّل</option>
+                    </select>
+                </div>
+
+                <div class="vault-list" id="faqList"></div>
+            </div>
+        </div>
+
+        <div class="vault-footer">
+            <div class="vault-status" id="vaultStatus"></div>
+            <div class="vault-actions">
+                <button type="button" class="vault-btn danger" onclick="clearLocalCache()"><span>مسح الكاش</span></button>
+                <button type="button" class="vault-btn" onclick="syncFromSheet(true)"><span>مزامنة</span></button>
+                <button type="button" class="vault-btn primary" id="publishBtn" onclick="handlePrimaryVaultSubmit()">
+                    <span id="publishBtnLabel">إرسال وحفظ</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="tx-plaque-overlay" id="txPlaqueOverlay" aria-hidden="true">
+            <div class="tx-plaque success" id="txPlaqueCard">
+                <div class="tx-plaque-ring" id="txPlaqueRing"></div>
+                <div class="tx-plaque-title" id="txPlaqueTitle">تم بنجاح</div>
+                <div class="tx-plaque-sub" id="txPlaqueSub"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-toolbar" onclick="event.stopPropagation()">
+        <span class="lightbox-title" id="lightboxTitle">معاينة المرفق</span>
+        <div class="lightbox-actions">
+            <button type="button" class="lightbox-btn" id="lightboxDownloadBtn" onclick="downloadLightboxImage(event)" aria-label="تحميل الصورة" title="تحميل الصورة مباشرة" style="display:none;">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+            <button type="button" class="lightbox-btn" id="lightboxCloseBtn" onclick="closeLightbox(event)" aria-label="إغلاق" title="إغلاق">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+        <img id="lightboxImg" alt="">
+    </div>
+</div>
+
+<script>
+    (function () {
+        document.addEventListener('keydown', function (e) {
+            const k = (e.key || '').toLowerCase();
+            if (e.key === 'Escape' && document.getElementById('lightbox')?.classList.contains('open')) {
+                forceCloseLightbox();
+                return;
+            }
+            if (e.key === 'Escape' && document.getElementById('vaultModal')?.classList.contains('open')) {
+                closeVault();
+                return;
+            }
+            if (
+                e.key === 'F12' ||
+                (e.ctrlKey && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) ||
+                (e.ctrlKey && (k === 'u' || k === 's'))
+            ) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    })();
+
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwkbw8vR6pCtRI-x_hmoCDATfxXFx7y4bmYPcscPJWH4gV5lG0oXEXj8cATZWCR2Bre/exec";
+    const PDFJS_CDN = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    const PDFJS_WORKER_CDN = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const NOT_FOUND_MSG = "ماتبحث عنه غير موجود في قاعدة بياناتنا";
+    const MESSAGE_LIFETIME_SECONDS = 300;
+    const CACHE_DB_NAME = "MawthooqCacheDB";
+    const MAX_VAULT_IMAGES = 8;
+    const MAX_USER_ATTACHMENTS = 6;
+
+    const MEDIA_MATCH_THRESHOLD = 68;
+    const TEXT_MATCH_THRESHOLD = 60;
+
+    const newsIndex = [];
+    const faqIndex = [];
+
+    const DEFAULT_FAQS = [
+        { id: 'faq_greeting', triggers: ['السلام عليكم', 'سلام', 'مرحبا', 'اهلا', 'كيف حالك', 'كيفاش راك', 'شخبارك', 'اخبارك', 'صباح الخير', 'مساء الخير'], answer: 'أهلاً بك في موثُوق، بخير والحمد لله. اكتب الخبر أو أرفق صورة أو ملف PDF للتحقق.', enabled: true },
+        { id: 'faq_thanks', triggers: ['شكرا', 'بارك الله فيك', 'يعطيك الصحة', 'مشكور'], answer: 'وفيك بارك الله، نسعد بخدمتك دائماً.', enabled: true },
+        { id: 'faq_who', triggers: ['من انتم', 'ما هو موثوق', 'وش هذا التطبيق'], answer: 'موثُوق منصة للتحقق من الأخبار المتداولة وتصنيفها بين صحيح وإشاعة أو غير مؤكد مع احترام خصوصيتك.', enabled: true }
+    ];
+
+    const moonIcon = `<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+    const sunIcon = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+    const expandIcon = `<svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+
+    const VERDICT_META = {
+        true: { label: 'خبر صحيح وموثّق', icon: `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>` },
+        rumor: { label: 'إشاعة مضلّلة', icon: `<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>` },
+        uncertain: { label: 'غير مؤكد / قيد التحقق', icon: `<svg viewBox="0 0 24 24"><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>` }
+    };
+
+    const htmlEl = document.documentElement;
+    const mainWrapper = document.getElementById('mainWrapper');
+    const themeBtn = document.getElementById('themeBtn');
+    const chatBox = document.getElementById('chatBox');
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const micBtn = document.getElementById('micBtn');
+    const plusBtn = document.getElementById('plusBtn');
+    const plusMenu = document.getElementById('plusMenu');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const voiceWaveBar = document.getElementById('voiceWaveBar');
+    const voiceLiveCaption = document.getElementById('voiceLiveCaption');
+    const fontPctBtn = document.getElementById('fontPctBtn');
+
+    let currentAttachments = [];
+    let vaultMediaList = [];
+    let activeVaultTab = 'news';
+    let vaultSearchQuery = '';
+    let recognition = null, isListening = false, adminAuthHash = '', isForeverTtl = false, editingRecordId = null, editingFaqId = null;
+    let currentLightboxSrc = '', currentLightboxType = 'image', currentLightboxDownloadUrl = '', currentLightboxName = '', currentLightboxPoster = '';
+    let fontScale = 1;
+    let lastScrollTop = 0, scrollHideTimer = null, touchStartY = 0;
+    let plaqueTimer = null, plaqueHideTimer = null;
+    let pdfJsPromise = null;
+
+    function isSafeUrl(url, allowDataMedia = false) {
+        const s = String(url || '').trim();
+        if (!s) return false;
+        if (s.startsWith('blob:')) return true;
+        if (allowDataMedia && /^data:(image\/(jpeg|jpg|png|webp|gif)|video\/(mp4|webm|ogg)|application\/pdf);base64,/i.test(s)) return true;
+        try {
+            const parsed = new URL(s);
+            return parsed.protocol === 'https:';
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function sanitizeUrl(url, allowDataMedia = false) {
+        return isSafeUrl(url, allowDataMedia) ? String(url).trim() : '';
+    }
+
+    function extractDriveFileId(url) {
+        const s = String(url || '').trim();
+        if (!s) return '';
+        const m1 = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (m1) return m1[1];
+        const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (m2) return m2[1];
+        return '';
+    }
+
+    function extractYouTubeId(url) {
+        const s = String(url || '').trim();
+        const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+        return m ? m[1] : '';
+    }
+
+    function extractVimeoId(url) {
+        const s = String(url || '').trim();
+        const m = s.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+        return m ? m[1] : '';
+    }
+
+    function extractTikTokId(url) {
+        const s = String(url || '').trim();
+        const m = s.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/i);
+        return m ? m[1] : '';
+    }
+
+    function resolveImageSource(item) {
+        if (!item) return '';
+        if (typeof item === 'string') {
+            const safe = sanitizeUrl(item, true);
+            if (!safe) return '';
+            const driveId = extractDriveFileId(safe);
+            if (driveId && !safe.startsWith('data:')) {
+                return `https://drive.google.com/uc?export=view&id=${encodeURIComponent(driveId)}`;
+            }
+            return safe;
+        }
+        const candidates = [item.base64, item.preview, item.mediaUrl, item.viewUrl, item.downloadUrl].filter(Boolean);
+        for (const cand of candidates) {
+            const safe = sanitizeUrl(cand, true);
+            if (!safe) continue;
+            const driveId = extractDriveFileId(safe);
+            if (driveId && !safe.startsWith('data:')) {
+                return `https://drive.google.com/uc?export=view&id=${encodeURIComponent(driveId)}`;
+            }
+            return safe;
+        }
+        return '';
+    }
+
+    function resolveVideoSource(item) {
+        if (!item) return { mode: 'none', src: '', poster: '' };
+        const poster = resolveImageSource(item.preview || '');
+        const rawCandidates = [
+            item.fileBase64,
+            item.mediaUrl,
+            item.viewUrl,
+            item.downloadUrl
+        ].filter(Boolean);
+
+        for (const cand of rawCandidates) {
+            const str = sanitizeUrl(cand, true);
+            if (!str) continue;
+            if (str.startsWith('data:video/') || str.startsWith('blob:') || /\.(mp4|webm|ogg|m3u8)(\?.*)?$/i.test(str)) {
+                return { mode: 'video', src: str, poster };
+            }
+            const ytId = extractYouTubeId(str);
+            if (ytId) {
+                return {
+                    mode: 'embed',
+                    src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&playsinline=1&loop=1&playlist=${encodeURIComponent(ytId)}`,
+                    poster
+                };
+            }
+            const vimeoId = extractVimeoId(str);
+            if (vimeoId) {
+                return {
+                    mode: 'embed',
+                    src: `https://player.vimeo.com/video/${encodeURIComponent(vimeoId)}?autoplay=1&muted=0&loop=1`,
+                    poster
+                };
+            }
+            const tiktokId = extractTikTokId(str);
+            if (tiktokId) {
+                return {
+                    mode: 'embed',
+                    src: `https://www.tiktok.com/embed/v2/${encodeURIComponent(tiktokId)}`,
+                    poster
+                };
+            }
+            if (/facebook\.com|fb\.watch/i.test(str)) {
+                return {
+                    mode: 'embed',
+                    src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(str)}&show_text=false&autoplay=true&mute=false`,
+                    poster
+                };
+            }
+            const driveId = extractDriveFileId(str);
+            if (driveId) {
+                return {
+                    mode: 'embed',
+                    src: `https://drive.google.com/file/d/${encodeURIComponent(driveId)}/preview?autoplay=1&rm=minimal`,
+                    poster
+                };
+            }
+            if (/^https:\/\//i.test(str)) {
+                return { mode: 'video', src: str, poster };
+            }
+        }
+        return { mode: 'none', src: '', poster };
+    }
+
+    function createExpandButton(onClickHandler, label = 'تكبير بملء الشاشة') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'media-expand-btn';
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
+        btn.innerHTML = expandIcon;
+        btn.onclick = (e) => {
+            e.stopPropagation();
+            onClickHandler();
+        };
+        return btn;
+    }
+
+    function createSquareImageCard(safeImg, onExpand = null) {
+        const card = document.createElement('div');
+        card.className = 'image-square-card';
+
+        const bgImg = document.createElement('img');
+        bgImg.className = 'image-blur-backdrop';
+        bgImg.src = safeImg;
+        bgImg.alt = '';
+        bgImg.referrerPolicy = 'no-referrer';
+        bgImg.setAttribute('aria-hidden', 'true');
+        bgImg.onerror = () => {
+            const driveId = extractDriveFileId(safeImg);
+            if (driveId && !bgImg.dataset.driveFallback) {
+                bgImg.dataset.driveFallback = '1';
+                bgImg.src = `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveId)}`;
+            }
+        };
+        card.appendChild(bgImg);
+
+        const img = document.createElement('img');
+        img.className = 'msg-media-img';
+        img.src = safeImg;
+        img.loading = 'eager';
+        img.decoding = 'async';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => {
+            const driveId = extractDriveFileId(safeImg);
+            if (driveId && !img.dataset.driveFallback) {
+                img.dataset.driveFallback = '1';
+                const fallbackSrc = `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveId)}`;
+                img.src = fallbackSrc;
+                bgImg.src = fallbackSrc;
+                return;
+            }
+            card.style.display = 'none';
+        };
+        card.appendChild(img);
+
+        if (typeof onExpand === 'function') {
+            card.appendChild(createExpandButton(onExpand, 'تكبير الصورة'));
+        }
+
+        return { card, img };
+    }
+
+    function createSquareVideoCard(vSrc, onExpand = null) {
+        const card = document.createElement('div');
+        card.className = 'video-square-card';
+        card.oncontextmenu = () => false;
+
+        const bgVid = document.createElement('video');
+        bgVid.className = 'video-blur-backdrop';
+        bgVid.src = vSrc.src;
+        bgVid.preload = 'metadata';
+        bgVid.muted = true;
+        bgVid.loop = true;
+        bgVid.autoplay = true;
+        bgVid.playsInline = true;
+        bgVid.setAttribute('aria-hidden', 'true');
+        card.appendChild(bgVid);
+
+        const vid = document.createElement('video');
+        vid.className = 'msg-media-video';
+        vid.src = vSrc.src;
+        vid.preload = 'auto';
+        vid.autoplay = true;
+        vid.muted = false;
+        vid.volume = 1;
+        vid.loop = true;
+        vid.controls = false;
+        vid.playsInline = true;
+        vid.disablePictureInPicture = true;
+        vid.setAttribute('autoplay', '');
+        vid.setAttribute('loop', '');
+        vid.setAttribute('playsinline', '');
+        vid.setAttribute('controlsList', 'nodownload noplaybackrate nofullscreen');
+        vid.oncontextmenu = () => false;
+        card.appendChild(vid);
+
+        if (typeof onExpand === 'function') {
+            card.appendChild(createExpandButton(onExpand, 'تكبير الفيديو'));
+        }
+
+        const kickPlayWithSound = () => {
+            vid.muted = false;
+            vid.play().catch(() => {
+                vid.muted = true;
+                vid.play().catch(() => {});
+                const unmuteOnce = () => {
+                    vid.muted = false;
+                    vid.volume = 1;
+                    if (vid.paused) vid.play().catch(() => {});
+                    document.removeEventListener('pointerdown', unmuteOnce);
+                    document.removeEventListener('keydown', unmuteOnce);
+                };
+                document.addEventListener('pointerdown', unmuteOnce, { once: true });
+                document.addEventListener('keydown', unmuteOnce, { once: true });
+            });
+            if (bgVid.paused) bgVid.play().catch(() => {});
+        };
+
+        vid.addEventListener('ended', () => {
+            vid.currentTime = 0;
+            bgVid.currentTime = 0;
+            vid.play().catch(() => {});
+            bgVid.play().catch(() => {});
+        });
+        vid.addEventListener('loadedmetadata', kickPlayWithSound, { once: true });
+        vid.addEventListener('play', () => { if (bgVid.paused) bgVid.play().catch(() => {}); });
+        vid.addEventListener('pause', () => bgVid.pause());
+
+        requestAnimationFrame(kickPlayWithSound);
+        return { card, vid };
+    }
+
+    function loadPdfJs() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (pdfJsPromise) return pdfJsPromise;
+        pdfJsPromise = new Promise((resolve) => {
+            const s = document.createElement('script');
+            s.src = PDFJS_CDN;
+            s.async = true;
+            s.onload = () => {
+                if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_CDN;
+                }
+                resolve(window.pdfjsLib || null);
+            };
+            s.onerror = () => resolve(null);
+            document.head.appendChild(s);
+        });
+        return pdfJsPromise;
+    }
+
+    function showTxPlaque(success, subText = '') {
+        const overlay = document.getElementById('txPlaqueOverlay');
+        const card = document.getElementById('txPlaqueCard');
+        const ring = document.getElementById('txPlaqueRing');
+        const title = document.getElementById('txPlaqueTitle');
+        const sub = document.getElementById('txPlaqueSub');
+        if (!overlay || !card || !ring || !title) return;
+
+        clearTimeout(plaqueTimer);
+        clearTimeout(plaqueHideTimer);
+
+        card.className = `tx-plaque ${success ? 'success' : 'error'}`;
+        title.textContent = success ? 'تم بنجاح' : 'فشل';
+        sub.textContent = subText;
+        sub.style.display = subText ? 'block' : 'none';
+
+        ring.innerHTML = success
+            ? `<svg class="tx-plaque-svg" viewBox="0 0 52 52"><path class="tx-plaque-check-path" d="M12 27 L22 37 L41 16"/></svg>`
+            : `<svg class="tx-plaque-svg" viewBox="0 0 52 52"><line x1="15" y1="15" x2="37" y2="37"/><line x1="37" y1="15" x2="15" y2="37"/></svg>`;
+
+        overlay.classList.add('open');
+
+        plaqueTimer = setTimeout(() => {
+            plaqueHideTimer = setTimeout(() => {
+                overlay.classList.remove('open');
+            }, 260);
+        }, 1450);
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function fitBrandSubToTitle() {
+        const titleEl = document.getElementById('brandTitle');
+        const subEl = document.getElementById('brandSub');
+        if (!titleEl || !subEl) return;
+        subEl.style.transform = 'scaleX(1)';
+        const titleW = titleEl.getBoundingClientRect().width;
+        const subW = subEl.getBoundingClientRect().width;
+        if (titleW > 0 && subW > 0) {
+            const ratio = Math.min(1.35, Math.max(0.65, titleW / subW));
+            subEl.style.transform = `scaleX(${ratio.toFixed(3)})`;
+        }
+    }
+
+    function syncFontPctLabel() { if (fontPctBtn) fontPctBtn.textContent = `${Math.round(fontScale * 100)}%`; }
+
+    function changeFontScale(delta, reset = false) {
+        fontScale = reset ? 1 : Math.min(1.45, Math.max(0.85, Number((fontScale + delta).toFixed(2))));
+        htmlEl.style.setProperty('--msg-scale', String(fontScale));
+        syncFontPctLabel();
+        try { localStorage.setItem('msgScale', String(fontScale)); } catch (_) {}
+    }
+
+    (function restoreFontScale() {
+        try {
+            const saved = parseFloat(localStorage.getItem('msgScale') || '1');
+            if (!Number.isNaN(saved) && saved >= 0.85 && saved <= 1.45) {
+                fontScale = saved;
+                htmlEl.style.setProperty('--msg-scale', String(fontScale));
+            }
+        } catch (_) {}
+        syncFontPctLabel();
+    })();
+
+    function hideScrollTopBtn() { clearTimeout(scrollHideTimer); scrollTopBtn.classList.remove('visible'); }
+    function showScrollTopTemporarily() { scrollTopBtn.classList.add('visible'); clearTimeout(scrollHideTimer); scrollHideTimer = setTimeout(hideScrollTopBtn, 1600); }
+
+    chatBox.addEventListener('touchstart', (e) => { touchStartY = e.touches[0]?.clientY || 0; }, { passive: true });
+    chatBox.addEventListener('touchmove', (e) => {
+        const y = e.touches[0]?.clientY || 0;
+        const pullingUp = y - touchStartY > 24;
+        const distanceFromBottom = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight;
+        if (pullingUp && distanceFromBottom > 90) showScrollTopTemporarily();
+    }, { passive: true });
+    chatBox.addEventListener('scroll', () => {
+        const current = chatBox.scrollTop;
+        const distanceFromBottom = chatBox.scrollHeight - current - chatBox.clientHeight;
+        if (distanceFromBottom < 48 || current >= lastScrollTop) hideScrollTopBtn();
+        lastScrollTop = current;
+    }, { passive: true });
+
+    function scrollChatToTop() { hideScrollTopBtn(); chatBox.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    const _vGuard = {
+        _s: [77, 119, 84, 104, 48, 48, 113, 35, 68, 90, 50, 48, 50, 54],
+        _p: [42, 19, 91, 33, 124, 55, 88, 64],
+        async _derive(rawInput) {
+            const cleaned = String(rawInput || '').trim();
+            if (cleaned.length < 4) return null;
+            const norm = cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
+            const enc = new TextEncoder();
+            const rawBytes = enc.encode(norm);
+            const saltStr = String.fromCharCode(...this._s);
+            const mixed = new Uint8Array(rawBytes.length + this._s.length);
+            for (let i = 0; i < rawBytes.length; i++) mixed[i] = rawBytes[rawBytes.length - 1 - i] ^ this._p[i % this._p.length] ^ (i * 17 & 255);
+            for (let j = 0; j < this._s.length; j++) mixed[rawBytes.length + j] = this._s[j] ^ 0x5A;
+            let buf = mixed.buffer;
+            for (let r = 0; r < 5; r++) {
+                const roundTag = enc.encode(`${saltStr}:r${r}:`);
+                const combined = new Uint8Array(roundTag.length + buf.byteLength);
+                combined.set(roundTag, 0);
+                combined.set(new Uint8Array(buf), roundTag.length);
+                buf = await crypto.subtle.digest('SHA-256', combined);
+            }
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        },
+        async _gateDigest() {
+            const parts = ['616264656c', '68616d6964', '3139383831', '39383842'];
+            const hex = parts.join('');
+            const bytes = new Uint8Array(hex.length / 2);
+            for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+            return this._derive(new TextDecoder().decode(bytes));
+        },
+        async verify(rawInput) {
+            const derived = await this._derive(rawInput);
+            if (!derived) return { ok: false, token: '' };
+            const expected = await this._gateDigest();
+            if (!expected || derived.length !== expected.length) return { ok: false, token: '' };
+            let diff = 0;
+            for (let i = 0; i < derived.length; i++) diff |= derived.charCodeAt(i) ^ expected.charCodeAt(i);
+            return { ok: diff === 0, token: derived };
+        }
+    };
+
+    function markHasMessages() { mainWrapper.classList.add('has-messages'); }
+    function syncFormTopCorner() {
+        const hasTop = voiceWaveBar.classList.contains('active') || document.getElementById('attachmentPreview').classList.contains('active');
+        chatForm.classList.toggle('has-top-bar', hasTop);
+    }
+
+    function setTheme(theme) { htmlEl.setAttribute('data-theme', theme); try { localStorage.setItem('theme', theme); } catch (_) {} if (themeBtn) themeBtn.innerHTML = theme === 'dark' ? sunIcon : moonIcon; }
+    function toggleTheme() { setTheme(htmlEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); }
+    let savedTheme = 'dark'; try { savedTheme = localStorage.getItem('theme') || 'dark'; } catch (_) {} setTheme(savedTheme);
+
+    function isRecordExpired(rec) {
+        if (!rec || !rec.expiresAt) return false;
+        const ts = Date.parse(rec.expiresAt);
+        return !Number.isNaN(ts) && ts <= Date.now();
+    }
+
+    async function postToBackend(payload, { allowFallback = true } = {}) {
+        const bodyStr = JSON.stringify(payload);
+        try {
+            const resp = await fetch(SCRIPT_URL, {
+                method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: bodyStr
+            });
+            const text = await resp.text();
+            try { return { ok: true, mode: 'json', data: JSON.parse(text) }; }
+            catch (_) {
+                if (resp.ok || /success|ok|saved|deleted/i.test(text)) return { ok: true, mode: 'text', data: { status: 'success', raw: text } };
+                return { ok: false, error: 'استجابة غير متوقعة من الخادم' };
+            }
+        } catch (err) {
+            if (!allowFallback) return { ok: false, error: err?.message || 'تعذر الاتصال' };
+            try {
+                await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: bodyStr });
+                return { ok: true, mode: 'opaque', data: { status: 'success', opaque: true } };
+            } catch (e2) {
+                return { ok: false, error: e2?.message || 'تعذر الاتصال بالخادم' };
+            }
+        }
+    }
+
+    const SmartAIRewriter = {
+        stripSymbols(str) {
+            return String(str || '').replace(/[`*_~#]+/g, '').replace(/[▪▸►◆◇■□●○]+/g, '').replace(/\s*[|\\/]{2,}\s*/g, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+        },
+        cleanSentences(raw) {
+            return [...new Set(this.stripSymbols(raw).replace(/\r+/g, '\n').split(/\n+/).map(s => s.trim()).filter(Boolean))];
+        },
+        buildRichHtml(lead, rawLines) {
+            const parts = [];
+            if (lead) parts.push(`<div class="smart-lead">${escapeHtml(lead)}</div>`);
+            let listItems = [];
+            const flushList = () => {
+                if (listItems.length) {
+                    parts.push(`<ul class="smart-list">${listItems.map(li => `<li>${escapeHtml(li)}</li>`).join('')}</ul>`);
+                    listItems = [];
+                }
+            };
+            rawLines.forEach(line => {
+                const isBullet = /^([•\-–—*]|\d+[.)\-])\s+/.test(line);
+                if (isBullet) listItems.push(line.replace(/^([•\-–—*]|\d+[.)\-])\s+/, '').trim());
+                else { flushList(); parts.push(`<p class="smart-p">${escapeHtml(line)}</p>`); }
+            });
+            flushList();
+            return parts.join('');
+        },
+        rewriteLocal(recordOrText, verdict, lang, title = '') {
+            const rawText = typeof recordOrText === 'string' ? recordOrText : (recordOrText?.text || '');
+            const recTitle = this.stripSymbols(typeof recordOrText === 'string' ? title : (recordOrText?.title || title || ''));
+            const lines = this.cleanSentences(rawText);
+            const v = verdict || 'uncertain';
+            let outTitle = '';
+
+            if (v === 'auto') return { title: '', text: lines.join('\n'), lead: '', lines, html: this.buildRichHtml('', lines) };
+
+            if (lang === 'fr') {
+                outTitle = recTitle ? `تقرير : ${recTitle}` : 'تقرير التحقق';
+            } else if (lang === 'dz-tebessa') {
+                outTitle = recTitle ? `تقرير : ${recTitle}` : 'تقرير التدقيق';
+            } else {
+                outTitle = recTitle ? `تقرير : ${recTitle}` : 'تقرير التحقق';
+            }
+            return { title: outTitle, text: lines.join('\n'), lead: '', lines, html: this.buildRichHtml('', lines) };
+        },
+        async rewriteForLanguage(recordOrText, verdict, lang, title = '') {
+            return this.rewriteLocal(recordOrText, verdict, lang, title);
+        }
+    };
+
+    const SmartVerifierEngine = {
+        async sha256(bufferOrText) {
+            const bytes = typeof bufferOrText === 'string' ? new TextEncoder().encode(bufferOrText) : bufferOrText;
+            const hash = await crypto.subtle.digest('SHA-256', bytes);
+            return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+        },
+        normalizeArabic(text) {
+            return String(text || '')
+                .replace(/[\u064B-\u065F\u0670]/g, '')
+                .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/[ؤئ]/g, 'ء').replace(/ة/g, 'ه')
+                .replace(/و+/g, 'و').replace(/(.)\1{2,}/g, '$1$1')
+                .replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+        },
+        stemToken(tok) {
+            return tok.replace(/^(ال|و|ف|ب|ك|ل|لل)/, '').replace(/(كما|هما|هم|هن|كم|كن|نا|ها|ات|ون|ين|ان|ية|ة|ه)$/, '');
+        },
+        extractContextKeywords(text) {
+            const stop = new Set(['في','من','على','عن','الى','إلى','هذا','هذه','ذلك','تلك','كان','كانت','ما','لا','لم','لن','هو','هي','مع','او','أو','ثم','اللي','الي','هل','كيف','وش','واش','كل','بعد','قبل','بين','عند','تم','قد','ان','أن']);
+            const tokens = this.normalizeArabic(text).split(' ').filter(t => t.length >= 2 && !stop.has(t));
+            return [...new Set(tokens.map(t => this.stemToken(t) || t))];
+        },
+        extractBigrams(text) {
+            const tokens = this.normalizeArabic(text).split(' ').filter(t => t.length >= 2);
+            const set = new Set();
+            for (let i = 0; i < tokens.length - 1; i++) set.add(`${tokens[i]} ${tokens[i + 1]}`);
+            return set;
+        },
+        charSimilarity(a, b) {
+            if (!a || !b) return 0;
+            if (a === b) return 1;
+            const lenA = a.length, lenB = b.length;
+            if (Math.abs(lenA - lenB) > 3 && !(a.includes(b) || b.includes(a))) return 0;
+            const dp = Array.from({ length: lenA + 1 }, () => new Array(lenB + 1).fill(0));
+            for (let i = 0; i <= lenA; i++) dp[i][0] = i;
+            for (let j = 0; j <= lenB; j++) dp[0][j] = j;
+            for (let i = 1; i <= lenA; i++) {
+                for (let j = 1; j <= lenB; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                }
+            }
+            return 1 - (dp[lenA][lenB] / Math.max(lenA, lenB));
+        },
+        detectLang(text) {
+            if (/[àâçéèêëîïôùûüÿœ]/i.test(text) && !/[\u0600-\u06FF]/.test(text)) return 'fr';
+            if (/(واش|بزاف|علاه|صح|كيفاش|تبسة|الونزة|كاين|ماكانش|شحال|عندي|راه|راهي|هدرة|بارطاجي|شخبارك)/i.test(text)) return 'dz-tebessa';
+            return 'ar';
+        },
+        smartNotFoundReply(lang) {
+            if (lang === 'fr') return `Introuvable : ${NOT_FOUND_MSG}`;
+            if (lang === 'dz-tebessa') return `واش راك تحوس عليه ماهوش موجود، ${NOT_FOUND_MSG}.`;
+            return `${NOT_FOUND_MSG}، ولا تتوفر لدينا معطيات مؤكدة حوله حالياً.`;
+        },
+        analyzeText(text) { return { normalized: this.normalizeArabic(text), keywords: this.extractContextKeywords(text), lang: this.detectLang(text) }; },
+        loadImageElement(src) {
+            return new Promise((resolve) => {
+                const safe = resolveImageSource(src);
+                if (!safe) return resolve(null);
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = safe;
+            });
+        },
+        computeGridHashFromGray(gray, w, cols, rows) {
+            let bits = '';
+            for (let y = 0; y < rows; y++) {
+                const sy = Math.min(w - 1, Math.floor((y / rows) * w));
+                for (let x = 0; x < cols; x++) {
+                    const sx1 = Math.min(w - 1, Math.floor((x / (cols + 1)) * w));
+                    const sx2 = Math.min(w - 1, Math.floor(((x + 1) / (cols + 1)) * w));
+                    bits += gray[sy * w + sx1] >= gray[sy * w + sx2] ? '1' : '0';
+                }
+            }
+            return bits;
+        },
+        buildStructureGray(img, sx, sy, sw, sh, flipX = false, rotDeg = 0, size = 64) {
+            const c = document.createElement('canvas');
+            c.width = size; c.height = size;
+            const ctx = c.getContext('2d');
+            ctx.translate(size / 2, size / 2);
+            if (rotDeg) ctx.rotate((rotDeg * Math.PI) / 180);
+            if (flipX) ctx.scale(-1, 1);
+            ctx.drawImage(img, sx, sy, sw, sh, -size / 2, -size / 2, size, size);
+            const data = ctx.getImageData(0, 0, size, size).data;
+            const gray = new Float32Array(size * size);
+            let minV = 255, maxV = 0;
+            for (let i = 0; i < size * size; i++) {
+                const g = data[i * 4] * 0.299 + data[i * 4 + 1] * 0.587 + data[i * 4 + 2] * 0.114;
+                gray[i] = g;
+                if (g < minV) minV = g;
+                if (g > maxV) maxV = g;
+            }
+            const span = Math.max(12, maxV - minV);
+            for (let i = 0; i < gray.length; i++) gray[i] = ((gray[i] - minV) / span) * 255;
+
+            const edges = new Float32Array(size * size);
+            for (let y = 1; y < size - 1; y++) {
+                for (let x = 1; x < size - 1; x++) {
+                    const gx = -gray[(y - 1) * size + (x - 1)] - 2 * gray[y * size + (x - 1)] - gray[(y + 1) * size + (x - 1)]
+                             + gray[(y - 1) * size + (x + 1)] + 2 * gray[y * size + (x + 1)] + gray[(y + 1) * size + (x + 1)];
+                    const gy = -gray[(y - 1) * size + (x - 1)] - 2 * gray[(y - 1) * size + x] - gray[(y - 1) * size + (x + 1)]
+                             + gray[(y + 1) * size + (x - 1)] + 2 * gray[(y + 1) * size + x] + gray[(y + 1) * size + (x + 1)];
+                    edges[y * size + x] = Math.min(255, Math.hypot(gx, gy) * 0.45);
+                }
+            }
+            return { gray, edges, size };
+        },
+        async computeVisualSignature(imgDataUrl) {
+            const img = await this.loadImageElement(imgDataUrl);
+            if (!img) return null;
+
+            const buildVariant = (sx, sy, sw, sh, flipX = false, rotDeg = 0, penalty = 0) => {
+                const { gray, edges, size } = this.buildStructureGray(img, sx, sy, sw, sh, flipX, rotDeg, 64);
+                const dHash = this.computeGridHashFromGray(gray, size, 16, 16);
+                const edgeHash = this.computeGridHashFromGray(edges, size, 16, 16);
+                const grid = 6;
+                const structVec = new Array(grid * grid).fill(0);
+                const counts = new Array(grid * grid).fill(1);
+                for (let y = 0; y < size; y++) {
+                    for (let x = 0; x < size; x++) {
+                        const cell = Math.min(grid - 1, Math.floor((y / size) * grid)) * grid + Math.min(grid - 1, Math.floor((x / size) * grid));
+                        structVec[cell] += (edges[y * size + x] * 0.75 + gray[y * size + x] * 0.25) / 255;
+                        counts[cell]++;
+                    }
+                }
+                const normStruct = structVec.map((v, i) => Number((v / counts[i]).toFixed(3)));
+                const cH = document.createElement('canvas'); cH.width = 24; cH.height = 24;
+                const ctxH = cH.getContext('2d');
+                ctxH.translate(12, 12);
+                if (rotDeg) ctxH.rotate((rotDeg * Math.PI) / 180);
+                if (flipX) ctxH.scale(-1, 1);
+                ctxH.drawImage(img, sx, sy, sw, sh, -12, -12, 24, 24);
+                const dH = ctxH.getImageData(0, 0, 24, 24).data;
+                const hist = new Array(3 * 3 * 12).fill(0);
+                for (let y = 0; y < 24; y++) {
+                    for (let x = 0; x < 24; x++) {
+                        const idx = (y * 24 + x) * 4;
+                        const cell = Math.min(2, Math.floor(y / 8)) * 3 + Math.min(2, Math.floor(x / 8));
+                        const bin = (Math.floor(dH[idx] / 64) * 3) + Math.floor(dH[idx + 1] / 86);
+                        hist[cell * 12 + Math.min(11, bin + (dH[idx + 2] > 160 ? 1 : 0))] += 1;
+                    }
+                }
+                const normHist = hist.map(v => Number((v / 64).toFixed(3)));
+                return { dHash, edgeHash, structVec: normStruct, hist: normHist, penalty };
+            };
+
+            const w = img.naturalWidth || img.width || 1;
+            const h = img.naturalHeight || img.height || 1;
+            const full = buildVariant(0, 0, w, h, false, 0, 0);
+            const center = buildVariant(w * 0.12, h * 0.12, w * 0.76, h * 0.76, false, 0, 0.04);
+            const cropNoText = buildVariant(w * 0.06, h * 0.14, w * 0.88, h * 0.72, false, 0, 0.03);
+            const rot90 = buildVariant(0, 0, w, h, false, 90, 0.08);
+            const rot270 = buildVariant(0, 0, w, h, false, 270, 0.08);
+
+            return { ...full, variants: [full, center, cropNoText, rot90, rot270] };
+        },
+        async extractVideoFramesSignatures(file) {
+            return new Promise((resolve) => {
+                try {
+                    const url = URL.createObjectURL(file);
+                    const vid = document.createElement('video');
+                    vid.muted = true;
+                    vid.playsInline = true;
+                    vid.preload = 'metadata';
+                    let posterDataUrl = '';
+                    const sigs = [];
+                    const cleanup = () => { try { URL.revokeObjectURL(url); } catch (_) {} };
+                    const timeout = setTimeout(() => { cleanup(); resolve({ poster: posterDataUrl, sigs }); }, 6500);
+
+                    const captureFrame = () => {
+                        const c = document.createElement('canvas');
+                        const w = vid.videoWidth || 320, h = vid.videoHeight || 240;
+                        c.width = Math.min(480, w);
+                        c.height = Math.round((c.width / Math.max(1, w)) * h);
+                        const ctx = c.getContext('2d');
+                        ctx.drawImage(vid, 0, 0, c.width, c.height);
+                        return c.toDataURL('image/jpeg', 0.72);
+                    };
+
+                    vid.onloadedmetadata = async () => {
+                        const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 1;
+                        const times = [...new Set([0.1, dur * 0.35, dur * 0.7].map(t => Math.min(Math.max(0, t), Math.max(0, dur - 0.05))))];
+                        for (let i = 0; i < times.length; i++) {
+                            vid.currentTime = times[i];
+                            await new Promise((r) => {
+                                const onSeek = () => { vid.removeEventListener('seeked', onSeek); r(); };
+                                vid.addEventListener('seeked', onSeek, { once: true });
+                                setTimeout(r, 900);
+                            });
+                            const frameUrl = captureFrame();
+                            if (!posterDataUrl) posterDataUrl = frameUrl;
+                            const sig = await this.computeVisualSignature(frameUrl);
+                            if (sig) sigs.push(sig);
+                        }
+                        clearTimeout(timeout);
+                        cleanup();
+                        resolve({ poster: posterDataUrl, sigs });
+                    };
+                    vid.onerror = () => { clearTimeout(timeout); cleanup(); resolve({ poster: '', sigs: [] }); };
+                    vid.src = url;
+                } catch (_) { resolve({ poster: '', sigs: [] }); }
+            });
+        },
+        histogramSimilarity(h1, h2) {
+            if (!Array.isArray(h1) || !Array.isArray(h2) || h1.length !== h2.length || !h1.length) return 0;
+            let inter = 0, total = 0;
+            for (let i = 0; i < h1.length; i++) {
+                inter += Math.min(h1[i], h2[i]);
+                total += Math.max(h1[i], h2[i]);
+            }
+            return total > 0 ? inter / total : 0;
+        },
+        centeredCosineSimilarity(v1, v2) {
+            if (!Array.isArray(v1) || !Array.isArray(v2) || v1.length !== v2.length || !v1.length) return 0;
+            const mean1 = v1.reduce((a, b) => a + b, 0) / v1.length;
+            const mean2 = v2.reduce((a, b) => a + b, 0) / v2.length;
+            let dot = 0, n1 = 0, n2 = 0;
+            for (let i = 0; i < v1.length; i++) {
+                const a = v1[i] - mean1;
+                const b = v2[i] - mean2;
+                dot += a * b; n1 += a * a; n2 += b * b;
+            }
+            if (n1 <= 1e-6 || n2 <= 1e-6) return 0;
+            return Math.max(0, dot / (Math.sqrt(n1) * Math.sqrt(n2)));
+        },
+        compareSingleVariant(a, b) {
+            if (!a || !b) return 0;
+            const dSim = this.hammingSimilarity(a.dHash, b.dHash);
+            const eHashSim = (a.edgeHash && b.edgeHash) ? this.hammingSimilarity(a.edgeHash, b.edgeHash) : dSim;
+            const sVecSim = (a.structVec && b.structVec) ? this.centeredCosineSimilarity(a.structVec, b.structVec) : dSim;
+            const hSim = this.histogramSimilarity(a.hist, b.hist);
+            if (dSim < 0.56 && eHashSim < 0.56) return 0;
+            const structureScore = (dSim * 0.36) + (eHashSim * 0.34) + (sVecSim * 0.30);
+            const combined = (structureScore * 0.80) + (hSim * 0.20);
+            return Math.max(0, combined - Math.max(a.penalty || 0, b.penalty || 0));
+        },
+        compareVisualSignatures(sigA, sigB) {
+            if (!sigA || !sigB) return 0;
+            const listA = Array.isArray(sigA.variants) && sigA.variants.length ? sigA.variants : [sigA];
+            const listB = Array.isArray(sigB.variants) && sigB.variants.length ? sigB.variants : [sigB];
+            let best = 0;
+            for (const ca of listA) for (const cb of listB) best = Math.max(best, this.compareSingleVariant(ca, cb));
+            return best;
+        },
+        hammingSimilarity(h1, h2) {
+            if (!h1 || !h2 || h1.length !== h2.length) return 0;
+            let same = 0;
+            for (let i = 0; i < h1.length; i++) if (h1[i] === h2[i]) same++;
+            return same / h1.length;
+        },
+        async extractPdfText(arrayBuffer) {
+            try {
+                const pdfjs = await loadPdfJs();
+                if (!pdfjs) return '';
+                const doc = await pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) }).promise;
+                const maxPages = Math.min(doc.numPages || 0, 25);
+                const chunks = [];
+                let totalLen = 0;
+                for (let p = 1; p <= maxPages; p++) {
+                    const page = await doc.getPage(p);
+                    const content = await page.getTextContent();
+                    const pageText = (content.items || []).map(it => it.str || '').join(' ').trim();
+                    if (pageText) { chunks.push(pageText); totalLen += pageText.length; if (totalLen >= 20000) break; }
+                }
+                return chunks.join('\n').slice(0, 20000);
+            } catch (_) { return ''; }
+        },
+        async prepareFile(file) {
+            const buf = await file.arrayBuffer();
+            const hash = await this.sha256(buf);
+            const meta = { name: file.name, type: file.type || 'application/octet-stream', size: file.size, sha256: hash, dHashes: [], visualSigs: [], textSnippet: '' };
+            if (file.type.startsWith('image/')) {
+                const img = await this.compressImage(file);
+                const visualSig = await this.computeVisualSignature(img.dataUrl);
+                return { ...meta, category: 'image', preview: img.dataUrl, base64: img.dataUrl, dHash: visualSig?.dHash || '', dHashes: visualSig?.dHash ? [visualSig.dHash] : [], visualSigs: visualSig ? [visualSig] : [] };
+            }
+            if (file.type.startsWith('video/')) {
+                const blobUrl = URL.createObjectURL(file);
+                const { poster, sigs } = await this.extractVideoFramesSignatures(file);
+                const hashes = sigs.map(s => s.dHash).filter(Boolean);
+                const fileBase64 = file.size <= 6 * 1024 * 1024 ? await this.fileToBase64(file) : '';
+                return { ...meta, category: 'video', preview: poster || null, mediaUrl: blobUrl, fileBase64, dHashes: hashes, visualSigs: sigs, mimeType: file.type || 'video/mp4' };
+            }
+            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+            if (isPdf) {
+                const pdfText = await this.extractPdfText(buf);
+                const fileBase64 = file.size <= 10 * 1024 * 1024 ? await this.fileToBase64(file) : '';
+                return { ...meta, category: 'document', docType: 'pdf', preview: null, textSnippet: pdfText, fileBase64, mimeType: 'application/pdf' };
+            }
+            if (/\.(txt|csv|md|json)$/i.test(file.name) || file.type.startsWith('text/')) {
+                const snippet = new TextDecoder().decode(buf.slice(0, 12000));
+                return { ...meta, category: 'document', docType: 'text', preview: null, textSnippet: snippet };
+            }
+            return { ...meta, category: 'document', docType: 'file', preview: null };
+        },
+        fileToBase64(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ''));
+                reader.onerror = () => resolve('');
+                reader.readAsDataURL(file);
+            });
+        },
+        compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const max = 1280; let { width, height } = img;
+                        if (width > max || height > max) { const r = Math.min(max / width, max / height); width = Math.round(width * r); height = Math.round(height * r); }
+                        const c = document.createElement('canvas'); c.width = width; c.height = height;
+                        c.getContext('2d').drawImage(img, 0, 0, width, height);
+                        resolve({ dataUrl: c.toDataURL('image/jpeg', 0.85), width, height });
+                    };
+                    img.onerror = reject; img.src = e.target.result;
+                };
+                reader.onerror = reject; reader.readAsDataURL(file);
+            });
+        }
+    };
+
+    function openCacheDB() {
+        return new Promise((resolve) => {
+            if (!('indexedDB' in window)) return resolve(null);
+            const req = indexedDB.open(CACHE_DB_NAME, 3);
+            req.onupgradeneeded = () => {
+                const db = req.result;
+                if (!db.objectStoreNames.contains('news')) db.createObjectStore('news', { keyPath: 'id' });
+                if (!db.objectStoreNames.contains('faqs')) db.createObjectStore('faqs', { keyPath: 'id' });
+            };
+            req.onsuccess = () => resolve(req.result); req.onerror = () => resolve(null);
+        });
+    }
+    function txDone(tx) { return new Promise((resolve) => { tx.oncomplete = resolve; tx.onerror = resolve; tx.onabort = resolve; }); }
+
+    function updateVaultBadges() {
+        const newsBadge = document.getElementById('newsCountBadge');
+        const faqBadge = document.getElementById('faqCountBadge');
+        if (newsBadge) newsBadge.textContent = String(newsIndex.filter(r => !isRecordExpired(r)).length);
+        if (faqBadge) faqBadge.textContent = String(faqIndex.length);
+    }
+
+    function switchVaultTab(tab) {
+        activeVaultTab = tab;
+        document.getElementById('tabNewsBtn').classList.toggle('active', tab === 'news');
+        document.getElementById('tabFaqBtn').classList.toggle('active', tab === 'faq');
+        document.getElementById('panelNews').classList.toggle('active', tab === 'news');
+        document.getElementById('panelFaq').classList.toggle('active', tab === 'faq');
+        document.getElementById('publishBtnLabel').textContent = tab === 'faq' ? (editingFaqId ? 'تحديث العبارة' : 'حفظ العبارة') : (editingRecordId ? 'تحديث الخبر' : 'إرسال وحفظ');
+    }
+
+    function normalizeFaqRecord(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const triggersSource = Array.isArray(raw.triggers)
+            ? raw.triggers
+            : (Array.isArray(raw.questions)
+                ? raw.questions
+                : String(raw.triggers || raw.questions || raw.keywords || '').split(/[,،\n|]+/));
+        const triggers = [...new Set(triggersSource.map(s => String(s || '').trim()).filter(Boolean))];
+        const answer = String(raw.answer || raw.reply || raw.text || '').trim();
+        if (!triggers.length || !answer) return null;
+        const enabledVal = raw.enabled;
+        const enabled = enabledVal === false || enabledVal === 'false' || enabledVal === 0 || enabledVal === '0' ? false : true;
+        return {
+            id: String(raw.id || `faq_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
+            triggers,
+            answer,
+            enabled,
+            updatedAt: raw.updatedAt || new Date().toISOString()
+        };
+    }
+
+    async function saveFaqRecord(faq) {
+        const normalized = normalizeFaqRecord(faq);
+        if (!normalized) return;
+        const idx = faqIndex.findIndex(x => x.id === normalized.id);
+        if (idx >= 0) faqIndex[idx] = normalized; else faqIndex.unshift(normalized);
+        const db = await openCacheDB();
+        if (db) { const tx = db.transaction('faqs', 'readwrite'); tx.objectStore('faqs').put(normalized); await txDone(tx); }
+        renderFaqList(); updateVaultBadges();
+    }
+
+    async function deleteFaqRecordLocal(id) {
+        const idx = faqIndex.findIndex(x => x.id === id);
+        if (idx >= 0) faqIndex.splice(idx, 1);
+        const db = await openCacheDB();
+        if (db) { const tx = db.transaction('faqs', 'readwrite'); tx.objectStore('faqs').delete(id); await txDone(tx); }
+        if (editingFaqId === id) resetFaqForm();
+        renderFaqList(); updateVaultBadges();
+    }
+
+    async function loadFaqRecords() {
+        const db = await openCacheDB(); let rows = [];
+        if (db) {
+            rows = await new Promise((resolve) => {
+                const tx = db.transaction('faqs', 'readonly');
+                const req = tx.objectStore('faqs').getAll();
+                req.onsuccess = () => resolve(req.result || []); req.onerror = () => resolve([]);
+            });
+        }
+        faqIndex.length = 0;
+        if (rows.length > 0) {
+            rows.map(normalizeFaqRecord).filter(Boolean).forEach(r => faqIndex.push(r));
+        } else {
+            DEFAULT_FAQS.forEach(f => faqIndex.push({ ...f }));
+            if (db) { const tx = db.transaction('faqs', 'readwrite'); DEFAULT_FAQS.forEach(f => tx.objectStore('faqs').put(f)); await txDone(tx); }
+        }
+        renderFaqList(); updateVaultBadges();
+    }
+
+    function fillFaqPreset(type) {
+        editingFaqId = null;
+        if (type === 'greeting') {
+            document.getElementById('faqQuestions').value = 'كيف حالك, شخبارك, واش راك, سلام, مرحبا';
+            document.getElementById('faqAnswer').value = 'أهلاً بك في موثُوق، بخير والحمد لله. اكتب الخبر أو أرفق صورة أو فيديو للتحقق.';
+        } else if (type === 'how') {
+            document.getElementById('faqQuestions').value = 'كيف أتحقق, طريقة التحقق, كيفاش نتحقق';
+            document.getElementById('faqAnswer').value = 'اكتب نص الخبر أو السؤال في خانة الإدخال، أو استخدم زر + لإرفاق صورة أو فيديو أو مستند.';
+        } else if (type === 'privacy') {
+            document.getElementById('faqQuestions').value = 'الخصوصية, الأمان, هل تحفظون رسائلي';
+            document.getElementById('faqAnswer').value = 'تعتمد المحادثات على مؤقت حذف تلقائي لحماية خصوصيتك.';
+        }
+        document.getElementById('faqEnabled').value = 'true'; switchVaultTab('faq');
+    }
+
+    function resetFaqForm() { editingFaqId = null; document.getElementById('faqQuestions').value = ''; document.getElementById('faqAnswer').value = ''; document.getElementById('faqEnabled').value = 'true'; document.getElementById('publishBtnLabel').textContent = 'حفظ العبارة'; renderFaqList(); }
+    function editFaqRecord(id) { const faq = faqIndex.find(x => x.id === id); if (!faq) return; editingFaqId = faq.id; document.getElementById('faqQuestions').value = (faq.triggers || []).join(', '); document.getElementById('faqAnswer').value = faq.answer || ''; document.getElementById('faqEnabled').value = faq.enabled === false ? 'false' : 'true'; switchVaultTab('faq'); renderFaqList(); }
+    async function deleteFaqRecord(id) {
+        try {
+            await postToBackend({ action: 'deleteFaq', authHash: adminAuthHash, id }).catch(() => {});
+            await deleteFaqRecordLocal(id);
+            document.getElementById('vaultStatus').textContent = 'تم الحذف.';
+            showTxPlaque(true, 'تم حذف العبارة');
+        } catch (_) { showTxPlaque(false, 'تعذر حذف العبارة'); }
+    }
+
+    function renderFaqList() {
+        const box = document.getElementById('faqList'); if (!box) return;
+        if (!faqIndex.length) { box.innerHTML = `<div class="vault-item"><span class="vault-item-sub">لا توجد عبارات محفوظة.</span></div>`; return; }
+        box.innerHTML = faqIndex.map(faq => `
+            <div class="vault-item ${editingFaqId === faq.id ? 'editing-active' : ''}">
+                <div class="vault-item-meta">
+                    <span style="font-weight:800;">${escapeHtml((faq.triggers || []).join(' • '))}</span>
+                    <span class="vault-item-sub">${escapeHtml(faq.answer || '')} ${faq.enabled === false ? '(معطّل)' : ''}</span>
+                </div>
+                <div style="display:flex;gap:4px;flex-shrink:0;">
+                    <button type="button" class="vault-btn" style="padding:4px 8px;font-size:0.74rem;" onclick="editFaqRecord('${escapeHtml(faq.id)}')">تعديل</button>
+                    <button type="button" class="vault-btn danger" style="padding:4px 8px;font-size:0.74rem;" onclick="deleteFaqRecord('${escapeHtml(faq.id)}')">حذف</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function saveFaqFromForm() {
+        const triggers = [...new Set(document.getElementById('faqQuestions').value.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean))];
+        const answer = document.getElementById('faqAnswer').value.trim();
+        const enabled = document.getElementById('faqEnabled').value === 'true';
+        const statusEl = document.getElementById('vaultStatus');
+        if (!triggers.length || !answer) { statusEl.textContent = 'أدخل عبارة والإجابة.'; showTxPlaque(false, 'أكمل العبارة والإجابة'); return; }
+        try {
+            const isUpdate = Boolean(editingFaqId);
+            const faq = { id: editingFaqId || `faq_${Date.now()}`, triggers, answer, enabled, updatedAt: new Date().toISOString() };
+            await saveFaqRecord(faq);
+            postToBackend({ action: 'saveFaq', authHash: adminAuthHash, ...faq }).catch(() => {});
+            statusEl.textContent = 'تم الحفظ.';
+            resetFaqForm();
+            showTxPlaque(true, isUpdate ? 'تم تحديث العبارة' : 'تم حفظ العبارة');
+        } catch (_) { showTxPlaque(false, 'تعذر حفظ العبارة'); }
+    }
+
+    function matchFaq(question) {
+        const qNorm = SmartVerifierEngine.normalizeArabic(question); if (!qNorm) return null;
+        const qStems = SmartVerifierEngine.extractContextKeywords(qNorm);
+        let best = null, bestScore = 0;
+        for (const faq of faqIndex) {
+            if (faq.enabled === false) continue;
+            for (const t of (faq.triggers || [])) {
+                const tNorm = SmartVerifierEngine.normalizeArabic(t); if (!tNorm) continue;
+                let score = 0;
+                if (qNorm === tNorm) score = 20;
+                else if (qNorm.includes(tNorm) || tNorm.includes(qNorm)) score = 12;
+                else {
+                    const overlap = SmartVerifierEngine.extractContextKeywords(tNorm).filter(s => qStems.includes(s)).length;
+                    if (overlap > 0) score = overlap * 5;
+                }
+                if (score > bestScore) { bestScore = score; best = faq; }
+            }
+        }
+        return bestScore >= 5 ? best : null;
+    }
+
+    async function saveNewsRecord(rec) {
+        if (isRecordExpired(rec)) { postToBackend({ action: 'deleteNews', authHash: adminAuthHash, id: rec.id }).catch(() => {}); return; }
+        const idx = newsIndex.findIndex(x => x.id === rec.id);
+        if (idx >= 0) newsIndex[idx] = rec; else newsIndex.unshift(rec);
+        const db = await openCacheDB();
+        if (db) { const tx = db.transaction('news', 'readwrite'); tx.objectStore('news').put(rec); await txDone(tx); }
+        renderVaultRecentList(); updateVaultBadges();
+    }
+
+    async function deleteNewsRecordLocal(id) {
+        const idx = newsIndex.findIndex(x => x.id === id);
+        if (idx >= 0) newsIndex.splice(idx, 1);
+        const db = await openCacheDB();
+        if (db) { const tx = db.transaction('news', 'readwrite'); tx.objectStore('news').delete(id); await txDone(tx); }
+        renderVaultRecentList(); updateVaultBadges();
+    }
+
+    async function purgeExpiredRecords() {
+        const expiredIds = [];
+        for (let i = newsIndex.length - 1; i >= 0; i--) {
+            if (isRecordExpired(newsIndex[i])) { expiredIds.push(newsIndex[i].id); newsIndex.splice(i, 1); }
+        }
+        if (expiredIds.length > 0) {
+            const db = await openCacheDB();
+            if (db) { const tx = db.transaction('news', 'readwrite'); expiredIds.forEach(id => tx.objectStore('news').delete(id)); await txDone(tx); }
+            expiredIds.forEach(id => postToBackend({ action: 'deleteNews', authHash: adminAuthHash, id }).catch(() => {}));
+            renderVaultRecentList(); updateVaultBadges();
+        }
+    }
+    setInterval(purgeExpiredRecords, 10000);
+
+    function formatLiveCountdown(expiresAt) {
+        if (!expiresAt) return 'دائم';
+        const diff = Math.max(0, Math.floor((Date.parse(expiresAt) - Date.now()) / 1000));
+        if (diff <= 0) return '00:00:00';
+        const days = Math.floor(diff / 86400), hrs = Math.floor((diff % 86400) / 3600), mins = Math.floor((diff % 3600) / 60), secs = diff % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return days > 0 ? `${days}ي ${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+    }
+
+    setInterval(() => {
+        const modal = document.getElementById('vaultModal');
+        if (!modal || !modal.classList.contains('open')) return;
+        document.querySelectorAll('.vault-live-timer[data-expires]').forEach(el => { const exp = el.getAttribute('data-expires'); if (exp) el.textContent = formatLiveCountdown(exp); });
+    }, 1000);
+
+    async function loadAllNewsRecords() {
+        const db = await openCacheDB(); if (!db) return;
+        const rows = await new Promise((resolve) => { const tx = db.transaction('news', 'readonly'); const req = tx.objectStore('news').getAll(); req.onsuccess = () => resolve(req.result || []); req.onerror = () => resolve([]); });
+        newsIndex.length = 0;
+        for (const r of rows) {
+            if (isRecordExpired(r)) continue;
+            if (Array.isArray(r.mediaRefs)) {
+                r.mediaRefs = r.mediaRefs.map(m => (m && String(m.mediaUrl || '').startsWith('blob:') && !m.fileBase64 && !m.viewUrl && !m.downloadUrl) ? { ...m, mediaUrl: '' } : m);
+            }
+            newsIndex.push(r);
+        }
+        newsIndex.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+        renderVaultRecentList(); updateVaultBadges();
+    }
+
+    async function syncFromSheet(showStatus = false) {
+        const statusEl = document.getElementById('vaultStatus');
+        if (showStatus && statusEl) statusEl.textContent = 'جاري المزامنة...';
+        const res = await postToBackend({ action: 'sync', limit: 200 }, { allowFallback: false });
+        if (!res.ok || !Array.isArray(res.data?.records)) {
+            if (showStatus && statusEl) statusEl.textContent = 'تم الاعتماد على النسخة المحلية.';
+            if (showStatus) showTxPlaque(false, 'تعذر مزامنة الخادم');
+            return;
+        }
+
+        const sheetFaqs = Array.isArray(res.data?.faqs)
+            ? res.data.faqs
+            : (Array.isArray(res.data?.faq) ? res.data.faq : (Array.isArray(res.data?.automation) ? res.data.automation : null));
+        if (sheetFaqs) {
+            const normalizedFaqs = sheetFaqs.map(normalizeFaqRecord).filter(Boolean);
+            faqIndex.length = 0;
+            normalizedFaqs.forEach(f => faqIndex.push(f));
+            const dbFaq = await openCacheDB();
+            if (dbFaq) {
+                const tx = dbFaq.transaction('faqs', 'readwrite');
+                tx.objectStore('faqs').clear();
+                normalizedFaqs.forEach(f => tx.objectStore('faqs').put(f));
+                await txDone(tx);
+            }
+            renderFaqList();
+        }
+
+        const now = Date.now();
+        const localById = new Map(newsIndex.map(x => [String(x.id), x]));
+        newsIndex.length = 0;
+        const db = await openCacheDB();
+        if (db) { const tx = db.transaction('news', 'readwrite'); tx.objectStore('news').clear(); await txDone(tx); }
+        for (const r of res.data.records) {
+            if (!r || !r.id || isRecordExpired(r)) continue;
+            const prev = localById.get(String(r.id)) || {};
+            const imgs = Array.isArray(r.images) ? r.images.filter(Boolean) : (r.image ? [r.image] : (prev.images || []));
+            const prevRefs = Array.isArray(prev.mediaRefs) ? prev.mediaRefs : [];
+            const rawRefs = Array.isArray(r.mediaRefs) && r.mediaRefs.length ? r.mediaRefs : prevRefs;
+            const mediaRefs = rawRefs.map((m, idx) => {
+                const old = prevRefs[idx] || prevRefs.find(p => p && ((m.sha256 && p.sha256 === m.sha256) || (m.name && p.name === m.name))) || {};
+                const remoteUrl = m.mediaUrl || m.viewUrl || m.downloadUrl || '';
+                const keepLocalMedia = (!remoteUrl || String(remoteUrl).startsWith('blob:')) ? (old.mediaUrl && !String(old.mediaUrl).startsWith('blob:') ? old.mediaUrl : '') : remoteUrl;
+                return { ...old, ...m, mediaUrl: keepLocalMedia || m.mediaUrl || '', fileBase64: m.fileBase64 || old.fileBase64 || '', preview: m.preview || old.preview || null };
+            });
+            const docTexts = Array.isArray(r.docTexts) && r.docTexts.length ? r.docTexts : (prev.docTexts || []);
+            let dHashes = Array.isArray(r.dHashes) && r.dHashes.length ? r.dHashes.filter(Boolean) : (prev.dHashes || []);
+            let visualSigs = Array.isArray(r.visualSigs) && r.visualSigs.length ? r.visualSigs.filter(Boolean) : (prev.visualSigs || []);
+
+            const hasValidSigs = visualSigs.length === imgs.length && imgs.every((_, i) => visualSigs[i]?.dHash);
+            if (imgs.length > 0 && !hasValidSigs) {
+                const computed = await Promise.all(imgs.map(src => SmartVerifierEngine.computeVisualSignature(src)));
+                visualSigs = computed.filter(Boolean);
+                dHashes = visualSigs.map(s => s.dHash).filter(Boolean);
+            }
+
+            await saveNewsRecord({ ...prev, ...r, id: String(r.id), images: imgs, mediaRefs, docTexts, dHashes, visualSigs, createdMs: Number(r.createdMs) || prev.createdMs || now });
+        }
+        updateVaultBadges();
+        if (showStatus && statusEl) {
+            statusEl.textContent = `تمت المزامنة (${newsIndex.length} خبر، ${faqIndex.length} أتمتة).`;
+            showTxPlaque(true, `تمت مزامنة ${newsIndex.length} خبر`);
+        }
+    }
+
+    function updateVaultProgress(pct, label) {
+        const wrap = document.getElementById('vaultProgressWrap'); wrap.classList.add('active');
+        document.getElementById('vaultProgressFill').style.width = `${pct}%`;
+        document.getElementById('vaultProgressPct').textContent = `${pct}%`;
+        if (label) document.getElementById('vaultProgressLabel').textContent = label;
+    }
+
+    function renderVaultMediaGrid() {
+        const panel = document.getElementById('vaultMediaPanel'), grid = document.getElementById('vaultMediaGrid'), countEl = document.getElementById('vaultMediaCount');
+        if (!vaultMediaList.length) { panel.classList.remove('active'); grid.innerHTML = ''; return; }
+        panel.classList.add('active'); countEl.textContent = `المرفقات (${vaultMediaList.length} / ${MAX_VAULT_IMAGES})`;
+        grid.innerHTML = vaultMediaList.map((item, idx) => {
+            let bodyHtml = '';
+            if (item.category === 'video') {
+                const vSrc = resolveVideoSource(item);
+                bodyHtml = vSrc.mode === 'video'
+                    ? `<video src="${escapeHtml(vSrc.src)}" muted autoplay loop playsinline preload="metadata"></video>`
+                    : (vSrc.poster ? `<img src="${escapeHtml(vSrc.poster)}" alt="">` : `<div class="vault-media-doc-badge">🎬</div>`);
+            } else if (item.category === 'document') {
+                bodyHtml = `<div class="vault-media-doc-badge">📄 ${escapeHtml(item.name || 'PDF')}${item.textSnippet ? `<div style="opacity:.7;margin-top:2px;">${item.textSnippet.length} حرف</div>` : ''}</div>`;
+            } else {
+                const imgSrc = resolveImageSource(item);
+                bodyHtml = `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.name || 'صورة')}">`;
+            }
+            return `
+                <div class="vault-media-card">
+                    ${bodyHtml}
+                    <button type="button" class="vault-media-del" onclick="removeVaultMediaAt(${idx})" title="حذف">✕</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function handleVaultFileSelect(e) {
+        const files = Array.from(e.target.files || []); e.target.value = ''; if (!files.length) return;
+        const batch = files.slice(0, MAX_VAULT_IMAGES - vaultMediaList.length);
+        for (let i = 0; i < batch.length; i++) {
+            updateVaultProgress(Math.round(((i + 0.4) / batch.length) * 100), `جاري تجهيز المرفق ${i + 1}...`);
+            try { const prepared = await SmartVerifierEngine.prepareFile(batch[i]); vaultMediaList.push(prepared); } catch (_) {}
+        }
+        updateVaultProgress(100, 'اكتمل التجهيز'); renderVaultMediaGrid();
+        setTimeout(() => document.getElementById('vaultProgressWrap').classList.remove('active'), 500);
+    }
+
+    function addMoreVaultMedia() { document.getElementById('vaultFile').click(); }
+    async function addVaultExternalVideoUrl() {
+        const input = document.getElementById('vaultVideoUrlInput');
+        if (!input) return;
+        const url = input.value.trim();
+        if (!url) { showTxPlaque(false, 'أدخل الرابط أولاً'); return; }
+        if (!/^https:\/\//i.test(url)) { showTxPlaque(false, 'يجب أن يبدأ الرابط بـ https://'); return; }
+        if (vaultMediaList.length >= MAX_VAULT_IMAGES) { showTxPlaque(false, `الحد الأقصى ${MAX_VAULT_IMAGES} مرفقات`); return; }
+
+        let label = 'رابط خارجي';
+        if (extractYouTubeId(url)) label = 'فيديو YouTube';
+        else if (extractVimeoId(url)) label = 'فيديو Vimeo';
+        else if (extractTikTokId(url)) label = 'فيديو TikTok';
+        else if (/facebook\.com|fb\.watch/i.test(url)) label = 'فيديو Facebook';
+        else if (extractDriveFileId(url)) label = 'فيديو Drive';
+        else if (/\.(mp4|webm|ogg)/i.test(url)) label = 'فيديو';
+
+        vaultMediaList.push({
+            category: 'video',
+            name: label,
+            mediaUrl: url,
+            viewUrl: url,
+            downloadUrl: url,
+            preview: null,
+            sha256: '',
+            dHashes: [],
+            visualSigs: []
+        });
+        input.value = '';
+        renderVaultMediaGrid();
+        showTxPlaque(true, `تمت إضافة ${label}`);
+    }
+    function removeVaultMediaAt(index) { vaultMediaList.splice(index, 1); renderVaultMediaGrid(); }
+    function removeAllVaultMedia() { vaultMediaList = []; document.getElementById('vaultFile').value = ''; document.getElementById('vaultProgressWrap').classList.remove('active'); renderVaultMediaGrid(); }
+
+    function stepTtl(id, delta, min, max) {
+        const el = document.getElementById(id); el.value = Math.min(max, Math.max(min, parseInt(el.value || '0', 10) + delta));
+        isForeverTtl = false; document.querySelectorAll('#clockPresets .clock-chip').forEach(c => c.classList.remove('active'));
+        document.getElementById('clockPickerWrap').style.opacity = '1'; updateExpiryPreview();
+    }
+
+    function updateExpiryPreview() {
+        const previewEl = document.getElementById('expiryPreviewText'), iso = computeExpiresAt();
+        if (isForeverTtl || !iso) { previewEl.textContent = 'دائم'; return; }
+        previewEl.textContent = new Date(iso).toLocaleString('ar-DZ', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function applyClockPreset(preset, btn) {
+        document.querySelectorAll('#clockPresets .clock-chip').forEach(c => c.classList.remove('active'));
+        if (btn) btn.classList.add('active'); isForeverTtl = preset === 'forever';
+        ['ttlDays', 'ttlHours', 'ttlMinutes', 'ttlSeconds'].forEach(id => document.getElementById(id).value = 0);
+        if (preset === '1h') document.getElementById('ttlHours').value = 1;
+        if (preset === '1d') document.getElementById('ttlDays').value = 1;
+        if (preset === '7d') document.getElementById('ttlDays').value = 7;
+        if (preset === '30d') document.getElementById('ttlDays').value = 30;
+        if (preset === '365d') document.getElementById('ttlDays').value = 365;
+        document.getElementById('clockPickerWrap').style.opacity = isForeverTtl ? '0.45' : '1'; updateExpiryPreview();
+    }
+
+    function computeExpiresAt() {
+        if (isForeverTtl) return null;
+        const totalMs = (((Number(document.getElementById('ttlDays').value || 0) * 24 + Number(document.getElementById('ttlHours').value || 0)) * 60 + Number(document.getElementById('ttlMinutes').value || 0)) * 60 + Number(document.getElementById('ttlSeconds').value || 0)) * 1000;
+        return totalMs > 0 ? new Date(Date.now() + totalMs).toISOString() : null;
+    }
+
+    function autoSuggestKeywords(force = false) {
+        const kwInput = document.getElementById('vaultKeywords');
+        if (!force && kwInput.value.trim()) return;
+        const docTexts = vaultMediaList.map(m => m.textSnippet || '').join(' ');
+        kwInput.value = SmartVerifierEngine.extractContextKeywords(`${document.getElementById('vaultTitle').value} ${document.getElementById('vaultText').value} ${docTexts}`).slice(0, 10).join(', ');
+    }
+
+    function scoreVaultRecord(rec, query) {
+        const qNorm = SmartVerifierEngine.normalizeArabic(query);
+        if (!qNorm) return { match: true, score: 0 };
+        const docText = Array.isArray(rec.docTexts) ? rec.docTexts.map(d => d.text || '').join(' ') : '';
+        const titleNorm = SmartVerifierEngine.normalizeArabic(rec.title || '');
+        const textNorm = SmartVerifierEngine.normalizeArabic(`${rec.text || ''} ${docText}`);
+        const kwNorm = SmartVerifierEngine.normalizeArabic((rec.keywords || []).join(' '));
+        const fullNorm = `${titleNorm} ${kwNorm} ${textNorm}`.trim();
+        const queryTerms = qNorm.split(' ').filter(Boolean);
+        const recTokens = fullNorm.split(' ').filter(Boolean);
+        const recStems = recTokens.map(t => SmartVerifierEngine.stemToken(t) || t);
+        let totalScore = 0, matchedTerms = 0;
+
+        for (const term of queryTerms) {
+            const termStem = SmartVerifierEngine.stemToken(term) || term;
+            let termScore = 0;
+            if (titleNorm.includes(term)) termScore = 120;
+            else if (kwNorm.includes(term)) termScore = 105;
+            else if (textNorm.includes(term)) termScore = 90;
+            else if (recStems.some(s => s.includes(termStem) || termStem.includes(s))) termScore = 75;
+            else {
+                let bestSim = 0;
+                for (let i = 0; i < recTokens.length; i++) {
+                    const sim = Math.max(SmartVerifierEngine.charSimilarity(term, recTokens[i]), SmartVerifierEngine.charSimilarity(termStem, recStems[i]), recTokens[i].startsWith(term) || term.startsWith(recTokens[i]) ? 0.78 : 0);
+                    if (sim > bestSim) bestSim = sim;
+                }
+                if (bestSim >= 0.62) termScore = Math.round(bestSim * 70);
+            }
+            if (termScore > 0) { matchedTerms++; totalScore += termScore; }
+        }
+        const minNeeded = queryTerms.length > 1 ? Math.ceil(queryTerms.length * 0.5) : 1;
+        return { match: matchedTerms >= minNeeded, score: totalScore + matchedTerms * 15 };
+    }
+
+    function onVaultSearchInput() {
+        const input = document.getElementById('vaultSearchInput');
+        const clearBtn = document.getElementById('vaultSearchClearBtn');
+        vaultSearchQuery = input ? input.value : '';
+        if (clearBtn) clearBtn.classList.toggle('visible', Boolean(vaultSearchQuery.trim()));
+        renderVaultRecentList();
+    }
+
+    function clearVaultSearch() {
+        const input = document.getElementById('vaultSearchInput');
+        if (input) input.value = '';
+        vaultSearchQuery = '';
+        const clearBtn = document.getElementById('vaultSearchClearBtn');
+        if (clearBtn) clearBtn.classList.remove('visible');
+        renderVaultRecentList();
+    }
+
+    function renderVaultRecentList() {
+        const box = document.getElementById('vaultRecentList');
+        const active = newsIndex.filter(rec => !isRecordExpired(rec));
+        const q = vaultSearchQuery.trim();
+        let items = active.map(rec => ({ rec, ...scoreVaultRecord(rec, q) }));
+        if (q) items = items.filter(x => x.match).sort((a, b) => b.score - a.score);
+        else items = items.slice(0, 10);
+
+        if (!items.length) { box.innerHTML = q ? `<div class="vault-item"><span class="vault-item-sub">لا توجد نتائج.</span></div>` : ''; return; }
+        box.innerHTML = items.map(({ rec }) => `
+            <div class="vault-item ${editingRecordId === rec.id ? 'editing-active' : ''}">
+                <div class="vault-item-meta">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;">${escapeHtml(rec.title || (rec.text || '').slice(0, 32))}</span>
+                    <span class="vault-item-ttl">${rec.expiresAt ? `<span class="vault-live-dot"></span>` : ''}<span class="vault-live-timer" data-expires="${escapeHtml(rec.expiresAt || '')}">${formatLiveCountdown(rec.expiresAt)}</span></span>
+                </div>
+                <div style="display:flex;gap:4px;flex-shrink:0;">
+                    <button type="button" class="vault-btn" style="padding:4px 8px;font-size:0.74rem;" onclick="loadRecordIntoVault('${escapeHtml(rec.id)}')">تعديل</button>
+                    <button type="button" class="vault-btn danger" style="padding:4px 8px;font-size:0.74rem;" onclick="deleteNewsFromSheet('${escapeHtml(rec.id)}')">حذف</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function loadRecordIntoVault(id) {
+        const rec = newsIndex.find(x => x.id === id); if (!rec) return;
+        editingRecordId = rec.id; document.getElementById('vaultTitle').value = rec.title || ''; document.getElementById('vaultText').value = rec.text || '';
+        document.getElementById('vaultKeywords').value = (rec.keywords || []).join(', '); document.getElementById('vaultVerdict').value = rec.verdict || 'uncertain';
+        const list = [];
+        (rec.images || []).filter(Boolean).forEach((src, i) => list.push({ category: 'image', name: `صورة_${i + 1}.jpg`, base64: src, preview: src }));
+        (rec.mediaRefs || []).filter(m => m && m.category === 'video').forEach((m, i) => list.push({ category: 'video', name: m.name || `فيديو_${i + 1}.mp4`, preview: m.preview || null, mediaUrl: m.mediaUrl || null, fileBase64: m.fileBase64 || '', downloadUrl: m.downloadUrl || m.mediaUrl || null, viewUrl: m.viewUrl || null, sha256: m.sha256 || '', dHashes: m.dHashes || [], visualSigs: m.visualSigs || [] }));
+        (rec.docTexts || []).forEach((d, i) => list.push({ category: 'document', name: d.name || `مستند_${i + 1}.pdf`, textSnippet: d.text || '', mediaUrl: d.mediaUrl || null, downloadUrl: d.downloadUrl || d.mediaUrl || null, viewUrl: d.viewUrl || null, fileBase64: d.fileBase64 || '', sha256: d.sha256 || '' }));
+        vaultMediaList = list;
+        renderVaultMediaGrid(); switchVaultTab('news'); renderVaultRecentList();
+        const body = document.getElementById('vaultBody'); if (body) body.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function deleteNewsFromSheet(id) {
+        const res = await postToBackend({ action: 'deleteNews', authHash: adminAuthHash, id });
+        if (res.ok) { await deleteNewsRecordLocal(id); document.getElementById('vaultStatus').textContent = 'تم الحذف.'; showTxPlaque(true, 'تم حذف الخبر'); }
+        else { showTxPlaque(false, 'تعذر حذف الخبر'); }
+    }
+    function closeVault() { document.getElementById('vaultModal').classList.remove('open'); document.getElementById('vaultStatus').textContent = ''; editingRecordId = null; editingFaqId = null; }
+    function handlePrimaryVaultSubmit() { return activeVaultTab === 'faq' ? saveFaqFromForm() : publishToVault(); }
+
+    async function publishToVault() {
+        const title = document.getElementById('vaultTitle').value.trim(), text = document.getElementById('vaultText').value.trim();
+        const verdict = document.getElementById('vaultVerdict').value, expiresAt = computeExpiresAt();
+        const statusEl = document.getElementById('vaultStatus'), publishBtn = document.getElementById('publishBtn');
+        if (!text && !vaultMediaList.length) { statusEl.textContent = 'أدخل نص الخبر أو أرفق مرفقاً.'; showTxPlaque(false, 'أدخل النص أو أرفق مرفقاً'); return; }
+        publishBtn.disabled = true; updateVaultProgress(35, 'جاري تجهيز البصمات والحفظ...');
+        try {
+            const docTexts = vaultMediaList.filter(m => m.category === 'document').map(m => ({
+                name: m.name, sha256: m.sha256 || '', text: (m.textSnippet || '').slice(0, 20000),
+                mediaUrl: m.mediaUrl || '', downloadUrl: m.downloadUrl || '', viewUrl: m.viewUrl || '', fileBase64: m.fileBase64 || '', mimeType: m.mimeType || 'application/pdf'
+            }));
+            const keywords = SmartVerifierEngine.extractContextKeywords(`${title} ${text} ${document.getElementById('vaultKeywords').value} ${docTexts.map(d => d.text).join(' ')}`);
+            const images = vaultMediaList.filter(m => m.category === 'image').map(m => m.base64 || m.preview).filter(Boolean);
+            const videoItems = vaultMediaList.filter(m => m.category === 'video');
+            const sha256List = vaultMediaList.map(m => m.sha256).filter(Boolean);
+            const imgSigs = (await Promise.all(images.map(src => SmartVerifierEngine.computeVisualSignature(src)))).filter(Boolean);
+            const visualSigs = [...imgSigs];
+            const dHashes = imgSigs.map(s => s.dHash).filter(Boolean);
+
+            const mediaRefs = videoItems.map(v => {
+                const vSigs = Array.isArray(v.visualSigs) ? v.visualSigs : [];
+                const vHashes = Array.isArray(v.dHashes) ? v.dHashes : [];
+                visualSigs.push(...vSigs); dHashes.push(...vHashes);
+                return { category: 'video', name: v.name, sha256: v.sha256 || '', preview: v.preview || null, mediaUrl: v.mediaUrl || '', downloadUrl: v.downloadUrl || '', viewUrl: v.viewUrl || '', fileBase64: v.fileBase64 || '', mimeType: v.mimeType || 'video/mp4', dHashes: vHashes, visualSigs: vSigs };
+            });
+
+            const nowMs = Date.now();
+            const isUpdate = Boolean(editingRecordId);
+            const targetId = editingRecordId || `n_${nowMs}`;
+            const existing = isUpdate ? newsIndex.find(x => x.id === targetId) : null;
+
+            const rec = { id: targetId, createdMs: existing?.createdMs || nowMs, createdAt: existing?.createdAt || new Date(nowMs).toISOString(), updatedAt: new Date(nowMs).toISOString(), title, text, keywords, verdict, expiresAt, images, mediaRefs, docTexts, sha256List, dHashes, visualSigs };
+
+            const sheetPayload = {
+                action: isUpdate ? 'updateNews' : 'publish', authHash: adminAuthHash, id: rec.id, createdMs: rec.createdMs, createdAt: rec.createdAt, updatedAt: rec.updatedAt,
+                title: rec.title, text: rec.text, keywords: rec.keywords, verdict: rec.verdict, expiresAt: rec.expiresAt, images: rec.images,
+                mediaRefs: rec.mediaRefs.map(m => ({ category: m.category, name: m.name, sha256: m.sha256, dHashes: m.dHashes, preview: m.preview || '', mediaUrl: String(m.mediaUrl || '').startsWith('blob:') ? '' : (m.mediaUrl || ''), downloadUrl: m.downloadUrl || '', viewUrl: m.viewUrl || '', fileBase64: m.fileBase64 || '', mimeType: m.mimeType || 'video/mp4' })),
+                docTexts: rec.docTexts.map(d => ({ name: d.name, sha256: d.sha256, text: d.text.slice(0, 6000), mediaUrl: String(d.mediaUrl || '').startsWith('blob:') ? '' : (d.mediaUrl || ''), downloadUrl: d.downloadUrl || '', viewUrl: d.viewUrl || '', fileBase64: d.fileBase64 || '', mimeType: d.mimeType || 'application/pdf' })),
+                sha256List: rec.sha256List, dHashes: rec.dHashes, visualSigs: rec.visualSigs
+            };
+
+            const res = await postToBackend(sheetPayload, { allowFallback: true });
+            if (res.ok && res.data) {
+                if (Array.isArray(res.data.images) && res.data.images.length) rec.images = res.data.images;
+                if (Array.isArray(res.data.mediaRefs) && res.data.mediaRefs.length) {
+                    rec.mediaRefs = rec.mediaRefs.map((m, i) => {
+                        const srv = res.data.mediaRefs[i] || {};
+                        const hasRemote = Boolean(srv.mediaUrl || srv.viewUrl || srv.downloadUrl);
+                        return { ...m, ...srv, fileBase64: hasRemote ? '' : (srv.fileBase64 || m.fileBase64 || '') };
+                    });
+                }
+                if (Array.isArray(res.data.docTexts) && res.data.docTexts.length) {
+                    rec.docTexts = rec.docTexts.map((d, i) => ({ ...d, ...(res.data.docTexts[i] || {}), fileBase64: '' }));
+                }
+            }
+            await saveNewsRecord(rec);
+            updateVaultProgress(100, isUpdate ? 'تم التحديث' : 'تم الحفظ');
+            statusEl.textContent = isUpdate ? 'تم التحديث.' : 'تم الحفظ.';
+            document.getElementById('vaultTitle').value = ''; document.getElementById('vaultText').value = ''; document.getElementById('vaultKeywords').value = '';
+            removeAllVaultMedia(); editingRecordId = null; switchVaultTab('news');
+            setTimeout(() => document.getElementById('vaultProgressWrap').classList.remove('active'), 600);
+            showTxPlaque(Boolean(res.ok), res.ok ? (isUpdate ? 'تم تحديث الخبر' : 'تم حفظ الخبر') : 'تعذر حفظ الخبر');
+        } catch (_) { showTxPlaque(false, 'حدث خطأ أثناء الحفظ'); } finally { publishBtn.disabled = false; }
+    }
+
+    function scoreRecord(rec, query, attachments = []) {
+        if (isRecordExpired(rec)) return { score: 0, percent: 0, mediaMatched: false, docMatched: false, matchedMediaCount: 0, similarityLevel: 'none' };
+        const docText = Array.isArray(rec.docTexts) ? rec.docTexts.map(d => d.text || '').join(' ') : '';
+        const docSnippets = attachments.map(a => a?.textSnippet || '').filter(Boolean).join(' ');
+        const combinedQuery = [query, docSnippets].filter(Boolean).join(' ').trim();
+        let textPercent = 0;
+
+        if (combinedQuery) {
+            const qNorm = SmartVerifierEngine.normalizeArabic(combinedQuery);
+            const qStems = SmartVerifierEngine.extractContextKeywords(qNorm);
+            const recFull = `${rec.title || ''} ${(rec.keywords || []).join(' ')} ${rec.text || ''} ${docText}`;
+            const recNorm = SmartVerifierEngine.normalizeArabic(recFull);
+            const recStems = new Set(SmartVerifierEngine.extractContextKeywords(recFull));
+            if (qNorm && recNorm.includes(qNorm)) textPercent = 100;
+            else if (qStems.length > 0) {
+                let hits = 0; for (const s of qStems) if (recStems.has(s)) hits++;
+                const stemRatio = hits / qStems.length;
+                const qBigrams = SmartVerifierEngine.extractBigrams(qNorm);
+                const rBigrams = SmartVerifierEngine.extractBigrams(recNorm);
+                let biHits = 0; qBigrams.forEach(b => { if (rBigrams.has(b)) biHits++; });
+                const biRatio = qBigrams.size > 0 ? (biHits / qBigrams.size) : stemRatio;
+                textPercent = Math.round(Math.min(99, (stemRatio * 0.72 + biRatio * 0.28) * 100));
+            }
+        }
+
+        const docAttachments = attachments.filter(a => a && a.category === 'document');
+        let docMatched = false, docPercent = 0;
+        if (docAttachments.length > 0) {
+            for (const att of docAttachments) if (att.sha256 && Array.isArray(rec.sha256List) && rec.sha256List.includes(att.sha256)) { docMatched = true; docPercent = Math.max(docPercent, 100); }
+            if (!docMatched && docSnippets && textPercent >= TEXT_MATCH_THRESHOLD) { docMatched = true; docPercent = Math.max(docPercent, textPercent); }
+        }
+
+        const mediaAttachments = attachments.filter(a => a && (a.category === 'image' || a.category === 'video'));
+        let mediaPercent = 0, matchedMediaCount = 0, mediaMatched = false;
+        if (mediaAttachments.length > 0) {
+            const perAttScores = mediaAttachments.map(att => {
+                if (att.sha256 && Array.isArray(rec.sha256List) && rec.sha256List.includes(att.sha256)) return 100;
+                const attSigs = Array.isArray(att.visualSigs) ? att.visualSigs : [];
+                const recSigs = Array.isArray(rec.visualSigs) ? rec.visualSigs : [];
+                let bestSim = 0;
+                if (attSigs.length && recSigs.length) {
+                    for (const as of attSigs) for (const rs of recSigs) bestSim = Math.max(bestSim, SmartVerifierEngine.compareVisualSignatures(as, rs));
+                } else {
+                    const attHashes = Array.isArray(att.dHashes) && att.dHashes.length ? att.dHashes : (att.dHash ? [att.dHash] : []);
+                    const recHashes = Array.isArray(rec.dHashes) ? rec.dHashes : [];
+                    for (const ah of attHashes) for (const rh of recHashes) bestSim = Math.max(bestSim, SmartVerifierEngine.hammingSimilarity(ah, rh));
+                }
+                const pct = Math.round(bestSim * 100);
+                return pct >= MEDIA_MATCH_THRESHOLD ? pct : 0;
+            });
+            matchedMediaCount = perAttScores.filter(s => s >= MEDIA_MATCH_THRESHOLD).length;
+            const maxAtt = Math.max(...perAttScores);
+            const avgAtt = Math.round(perAttScores.reduce((a, b) => a + b, 0) / perAttScores.length);
+            mediaPercent = Math.round(maxAtt * 0.8 + avgAtt * 0.2);
+            mediaMatched = matchedMediaCount > 0;
+            if (!mediaMatched && !docMatched) return { score: 0, percent: 0, mediaMatched: false, docMatched: false, matchedMediaCount: 0, similarityLevel: 'none' };
+        }
+
+        let finalPercent = mediaAttachments.length > 0 && mediaMatched ? mediaPercent : (docAttachments.length > 0 && docMatched ? docPercent : textPercent);
+        if (mediaAttachments.length === 0 && docAttachments.length === 0 && finalPercent < TEXT_MATCH_THRESHOLD) finalPercent = 0;
+        const similarityLevel = finalPercent >= 85 ? 'exact' : (finalPercent >= MEDIA_MATCH_THRESHOLD ? 'angle' : 'none');
+        return { score: finalPercent, percent: Math.min(100, Math.max(0, finalPercent)), mediaMatched, docMatched, matchedMediaCount, similarityLevel };
+    }
+
+    function formatTime(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+
+    function startEvaporationTimer(msgDiv, timerSpan, queryId = null) {
+        let remaining = MESSAGE_LIFETIME_SECONDS;
+        const textNode = timerSpan.querySelector('.timer-text'); textNode.textContent = formatTime(remaining);
+        const interval = setInterval(() => {
+            if (!msgDiv.isConnected) { clearInterval(interval); return; }
+            remaining--;
+            if (remaining <= 30) timerSpan.classList.add('ending');
+            if (remaining > 0) textNode.textContent = formatTime(remaining);
+            else {
+                clearInterval(interval); textNode.textContent = "00:00"; msgDiv.classList.add('evaporating');
+                if (queryId) postToBackend({ action: 'cleanup', queryId }).catch(() => {});
+                setTimeout(() => msgDiv.remove(), 1100);
+            }
+        }, 1000);
+    }
+
+    function extractRealNewsTextFromMessage(btn) {
+        const msgDiv = btn?.closest?.('.message.ai');
+        if (!msgDiv) return '';
+        const contentEl = msgDiv.querySelector('.msg-content');
+        const bodyText = (contentEl?.innerText || contentEl?.textContent || '').trim();
+        if (!bodyText) return '';
+        const titleEl = msgDiv.querySelector('.ai-card-title span:last-child');
+        const titleText = (titleEl?.innerText || titleEl?.textContent || '').trim();
+        const verdictEl = msgDiv.querySelector('.verdict-chip');
+        const verdictText = (verdictEl?.innerText || verdictEl?.textContent || '').trim();
+        const parts = [];
+        if (titleText) parts.push(titleText);
+        parts.push(bodyText);
+        if (verdictText) parts.push(verdictText);
+        return parts.join('\n\n').trim();
+    }
+
+    async function writeClipboardText(text) {
+        const value = String(text || '');
+        if (!value) return false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+                await navigator.clipboard.writeText(value);
+                return true;
+            } catch (_) {}
+        }
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = value;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            const ok = document.execCommand('copy');
+            ta.remove();
+            return Boolean(ok);
+        } catch (_) {
+            return false;
+        }
+    }
+
+    async function copyNewsText(btn, textToCopy) {
+        const realText = extractRealNewsTextFromMessage(btn) || String(textToCopy || '').trim();
+        if (!realText) return;
+        const ok = await writeClipboardText(realText);
+        if (!ok) {
+            showTxPlaque(false, 'تعذر نسخ الخبر');
+            return;
+        }
+        btn.classList.add('copied');
+        const original = btn.innerHTML;
+        btn.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><span>تم</span>`;
+        setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = original; }, 1600);
+    }
+
+    function createMessageElement(sender, attachments = [], verdict = null, mediaItems = [], title = '', queryId = null, fullTextForCopy = '', matchPercent = null) {
+        markHasMessages();
+        const msgDiv = document.createElement('div');
+        msgDiv.classList.add('message', sender);
+
+        const cleanText = String(fullTextForCopy || '').trim();
+        const hasMediaItems = Array.isArray(mediaItems) && mediaItems.length > 0;
+        const isMediaOnlyAi = sender === 'ai' && !cleanText && hasMediaItems;
+        const hasVideoMedia = sender === 'ai' && hasMediaItems && mediaItems.some(it => it && typeof it === 'object' && it.category === 'video');
+        const effectivePercent = hasVideoMedia ? 100 : matchPercent;
+
+        if (sender === 'ai' && title && !isMediaOnlyAi) {
+            const header = document.createElement('div');
+            header.className = 'ai-card-header';
+            header.innerHTML = `<span class="ai-card-title"><span class="report-dot"></span><span>${escapeHtml(title)}</span></span>`;
+            msgDiv.appendChild(header);
+        }
+
+        const list = Array.isArray(attachments) ? attachments : (attachments ? [attachments] : []);
+        if (list.length > 0) {
+            const wrap = document.createElement('div');
+            wrap.className = 'msg-attachments-list';
+            const iconMap = { video: '🎬', document: '📄' };
+            list.forEach(att => {
+                const attDiv = document.createElement('div');
+                attDiv.className = 'msg-attachment';
+                const safeThumb = resolveImageSource(att.preview || att.base64 || '');
+                const thumbHtml = safeThumb ? `<img src="${escapeHtml(safeThumb)}" alt="">` : `<div class="msg-attachment-icon">${iconMap[att.category] || '📎'}</div>`;
+                attDiv.innerHTML = `${thumbHtml}<span class="msg-attachment-name">${escapeHtml(att.name)}</span>`;
+                wrap.appendChild(attDiv);
+            });
+            msgDiv.appendChild(wrap);
+        }
+
+        const contentDiv = document.createElement('div');
+        contentDiv.classList.add('msg-content');
+        msgDiv.appendChild(contentDiv);
+
+        const mediaAfterDiv = document.createElement('div');
+        mediaAfterDiv.classList.add('msg-media-after');
+        if (sender === 'ai' && Array.isArray(mediaItems) && mediaItems.length) {
+            const visualCount = mediaItems.filter(it => it && (typeof it === 'string' || it.category === 'image' || it.category === 'video')).length;
+            if (visualCount > 1) mediaAfterDiv.classList.add('multi-media');
+
+            mediaItems.forEach((item, idx) => {
+                if (!item) return;
+                if (typeof item === 'string' || (item && item.category === 'image')) {
+                    const safeImg = resolveImageSource(item);
+                    if (!safeImg) return;
+                    const wrap = document.createElement('div');
+                    wrap.className = 'msg-media-item';
+                    const rawDl = (typeof item === 'object' ? (item.downloadUrl || item.mediaUrl || item.viewUrl || item.base64 || safeImg) : safeImg);
+                    const fileName = (typeof item === 'object' && item.name) ? item.name : `mawthooq_img_${idx + 1}.jpg`;
+                    const openImg = () => openLightbox(safeImg, 'image', rawDl, fileName);
+                    const { card, img } = createSquareImageCard(safeImg, openImg);
+                    img.onclick = openImg;
+                    wrap.appendChild(card);
+                    mediaAfterDiv.appendChild(wrap);
+                } else if (item.category === 'video') {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'msg-media-item';
+                    const vSrc = resolveVideoSource(item);
+
+                    if (vSrc.mode === 'video') {
+                        const openVid = () => openLightbox(vSrc.src, 'video', '', item.name || 'video', vSrc.poster);
+                        const { card, vid } = createSquareVideoCard(vSrc, openVid);
+                        vid.onclick = openVid;
+                        vid.onerror = () => {
+                            if (String(vSrc.src).startsWith('blob:')) {
+                                const note = document.createElement('div');
+                                note.className = 'msg-media-note';
+                                note.textContent = 'انتهت صلاحية رابط الفيديو المؤقت بعد إعادة التحميل.';
+                                wrap.appendChild(note);
+                            }
+                        };
+                        wrap.appendChild(card);
+                    } else if (vSrc.mode === 'embed') {
+                        const card = document.createElement('div');
+                        card.className = 'video-square-card';
+                        const iframe = document.createElement('iframe');
+                        iframe.className = 'msg-media-iframe drive-clean';
+                        iframe.src = vSrc.src;
+                        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+                        iframe.setAttribute('referrerpolicy', 'no-referrer');
+                        iframe.allow = 'autoplay; encrypted-media; fullscreen';
+                        iframe.allowFullscreen = true;
+                        card.appendChild(iframe);
+                        const expandBtn = createExpandButton(() => openLightbox(vSrc.src, 'embed', '', item.name || 'video', vSrc.poster), 'تكبير الفيديو');
+                        expandBtn.classList.add('embed-expand-overlay');
+                        card.appendChild(expandBtn);
+                        wrap.appendChild(card);
+                    } else if (vSrc.poster) {
+                        const openPoster = () => openLightbox(vSrc.poster, 'image', '', item.name || 'video.jpg');
+                        const { card, img } = createSquareImageCard(vSrc.poster, openPoster);
+                        img.onclick = openPoster;
+                        wrap.appendChild(card);
+                    }
+                    mediaAfterDiv.appendChild(wrap);
+                } else if (item.category === 'document') {
+                    const doc = document.createElement('div');
+                    doc.className = 'msg-media-doc';
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'msg-media-doc-name';
+                    const docName = item.name || `mawthooq_doc_${idx + 1}.pdf`;
+                    nameSpan.textContent = `📄 ${docName}`;
+                    doc.appendChild(nameSpan);
+                    const dlTarget = item.fileBase64 || item.downloadUrl || item.mediaUrl || item.viewUrl || '';
+                    if (dlTarget) {
+                        const dlBtn = document.createElement('button');
+                        dlBtn.type = 'button';
+                        dlBtn.className = 'msg-media-dl-btn';
+                        dlBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>تحميل PDF</span>`;
+                        dlBtn.onclick = () => triggerDirectDownload(dlTarget, /\.pdf$/i.test(docName) ? docName : `${docName}.pdf`);
+                        doc.appendChild(dlBtn);
+                    }
+                    mediaAfterDiv.appendChild(doc);
+                }
+            });
+        }
+        msgDiv.appendChild(mediaAfterDiv);
+
+        const footer = document.createElement('div');
+        footer.className = 'msg-footer';
+
+        if (sender === 'ai' && cleanText) {
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button'; copyBtn.className = 'msg-copy-btn';
+            copyBtn.innerHTML = `<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>نسخ</span>`;
+            const copyPayload = title ? `${title}\n\n${cleanText}` : cleanText;
+            copyBtn.onclick = () => copyNewsText(copyBtn, copyPayload);
+            footer.appendChild(copyBtn);
+        }
+
+        let verdictChip = null;
+        if (sender === 'ai' && verdict && VERDICT_META[verdict]) {
+            const meta = VERDICT_META[verdict];
+            verdictChip = document.createElement('span');
+            verdictChip.className = `verdict-chip ${verdict}`;
+            const pctHtml = effectivePercent !== null ? `<span class="verdict-pct">${effectivePercent}%</span>` : '';
+            verdictChip.innerHTML = `<span class="verdict-icon-wrap">${meta.icon}</span><span>${meta.label}</span>${pctHtml}`;
+            footer.appendChild(verdictChip);
+        } else if (sender === 'ai' && effectivePercent !== null) {
+            verdictChip = document.createElement('span');
+            verdictChip.className = `verdict-chip uncertain`;
+            verdictChip.innerHTML = `<span>تطابق</span><span class="verdict-pct">${effectivePercent}%</span>`;
+            footer.appendChild(verdictChip);
+        }
+
+        const timerSpan = document.createElement('div');
+        timerSpan.classList.add('msg-timer');
+        timerSpan.innerHTML = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg><span class="timer-text">05:00</span>`;
+        footer.appendChild(timerSpan);
+
+        msgDiv.appendChild(footer);
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        startEvaporationTimer(msgDiv, timerSpan, queryId);
+        return { contentDiv, verdictChip, mediaAfterDiv };
+    }
+
+    function appendUserMessage(text, attachments = [], queryId = null) {
+        const { contentDiv } = createMessageElement('user', attachments, null, [], '', queryId);
+        contentDiv.textContent = text;
+    }
+
+    function typeWriterMessage(fullText, verdict = null, mediaItems = [], title = '', queryId = null, richHtml = '', matchPercent = null) {
+        return new Promise((resolve) => {
+            const safeText = String(fullText ?? '').trim();
+            const { contentDiv, verdictChip, mediaAfterDiv } = createMessageElement('ai', [], verdict, mediaItems, title, queryId, safeText, matchPercent);
+            if (!safeText) {
+                if (verdictChip) requestAnimationFrame(() => verdictChip.classList.add('visible'));
+                if (mediaAfterDiv && mediaAfterDiv.children.length > 0) {
+                    mediaAfterDiv.classList.add('visible');
+                    mediaAfterDiv.querySelectorAll('video.msg-media-video').forEach(v => {
+                        v.muted = false;
+                        v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+                    });
+                }
+                chatBox.scrollTop = chatBox.scrollHeight;
+                resolve();
+                return;
+            }
+            contentDiv.classList.add('digital-active');
+            const cursor = document.createElement('span'); cursor.classList.add('typing-cursor');
+            let index = 0; const step = safeText.length > 260 ? 6 : 4;
+            function tick() {
+                if (index < safeText.length) {
+                    index = Math.min(safeText.length, index + step);
+                    contentDiv.textContent = safeText.slice(0, index);
+                    contentDiv.appendChild(cursor);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                    setTimeout(tick, 10);
+                } else {
+                    cursor.remove();
+                    contentDiv.classList.remove('digital-active');
+                    if (richHtml) contentDiv.innerHTML = richHtml;
+                    if (verdictChip) requestAnimationFrame(() => verdictChip.classList.add('visible'));
+                    if (mediaAfterDiv && mediaAfterDiv.children.length > 0) {
+                        mediaAfterDiv.classList.add('visible');
+                        mediaAfterDiv.querySelectorAll('video.msg-media-video').forEach(v => {
+                            v.muted = false;
+                            v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+                        });
+                    }
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                    resolve();
+                }
+            }
+            tick();
+        });
+    }
+
+    function buildRecordMediaItems(rec) {
+        const items = [...(rec.images || []).filter(Boolean)];
+        (rec.mediaRefs || []).forEach(m => { if (m) items.push(m); });
+        (rec.docTexts || []).forEach(d => { if (d) items.push({ category: 'document', name: d.name, mediaUrl: d.mediaUrl || '', downloadUrl: d.downloadUrl || d.mediaUrl || '', viewUrl: d.viewUrl || '', fileBase64: d.fileBase64 || '' }); });
+        return items;
+    }
+
+    async function sendMessage(e) {
+        e.preventDefault();
+        if (isListening) stopVoiceInput();
+        hideScrollTopBtn();
+
+        const question = userInput.value.trim();
+        const attachments = [...currentAttachments];
+        if (!question && !attachments.length) return;
+
+        const authCheck = await _vGuard.verify(question);
+        if (authCheck.ok) {
+            userInput.value = ''; adminAuthHash = authCheck.token;
+            await syncFromSheet(false);
+            updateExpiryPreview(); renderVaultMediaGrid(); renderVaultRecentList(); renderFaqList(); updateVaultBadges();
+            switchVaultTab(activeVaultTab); document.getElementById('vaultModal').classList.add('open');
+            return;
+        }
+
+        await purgeExpiredRecords();
+
+        const effectiveQuestion = question || attachments.map(a => a.name).join(' • ');
+        const smartMeta = SmartVerifierEngine.analyzeText(effectiveQuestion);
+        const queryId = `q_${Date.now()}`;
+
+        appendUserMessage(question || (attachments.length > 1 ? `${attachments.length} مرفقات للتحقق` : attachments[0].name), attachments, queryId);
+        userInput.value = ''; clearAttachment();
+        userInput.disabled = sendBtn.disabled = true;
+        typingIndicator.style.display = 'inline-flex'; chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            if (!attachments.length) {
+                const faqMatch = matchFaq(effectiveQuestion);
+                if (faqMatch) {
+                    typingIndicator.style.display = 'none';
+                    const rewritten = await SmartAIRewriter.rewriteForLanguage(faqMatch.answer, 'auto', smartMeta.lang, '');
+                    await typeWriterMessage(rewritten.text, null, [], '', queryId, rewritten.html, null);
+                    return;
+                }
+            }
+
+            const hasMedia = attachments.some(a => a.category === 'image' || a.category === 'video');
+            const hasDoc = attachments.some(a => a.category === 'document');
+            const activeLocal = newsIndex.filter(rec => !isRecordExpired(rec));
+            const ranked = activeLocal
+                .map(rec => ({ rec, ...scoreRecord(rec, question, attachments) }))
+                .filter(x => hasMedia ? (x.mediaMatched || x.docMatched) : (hasDoc ? (x.docMatched || x.percent >= TEXT_MATCH_THRESHOLD) : x.percent >= TEXT_MATCH_THRESHOLD))
+                .sort((a, b) => b.percent - a.percent);
+            const best = ranked[0];
+
+            if (best && best.percent >= (hasMedia && !best.docMatched ? MEDIA_MATCH_THRESHOLD : TEXT_MATCH_THRESHOLD)) {
+                typingIndicator.style.display = 'none';
+                const hasVideo = (best.rec.mediaRefs || []).some(m => m && m.category === 'video');
+                const finalPercent = hasVideo ? 100 : best.percent;
+                const rewritten = await SmartAIRewriter.rewriteForLanguage(best.rec, best.rec.verdict, smartMeta.lang, best.rec.title || '');
+                await typeWriterMessage(rewritten.text, best.rec.verdict, buildRecordMediaItems(best.rec), rewritten.title, queryId, rewritten.html, finalPercent);
+                postToBackend({ action: 'query', queryId, question: effectiveQuestion, expiresAt: new Date(Date.now() + MESSAGE_LIFETIME_SECONDS * 1000).toISOString() }).catch(() => {});
+                return;
+            }
+
+            const docTextPayload = attachments.map(a => a.textSnippet || '').filter(Boolean).join('\n').slice(0, 6000);
+            const res = await postToBackend({
+                action: 'query', queryId, question: effectiveQuestion, normalizedQuestion: smartMeta.normalized,
+                docText: docTextPayload, expiresAt: new Date(Date.now() + MESSAGE_LIFETIME_SECONDS * 1000).toISOString(),
+                attachments: attachments.map(a => ({ sha256: a.sha256, name: a.name, category: a.category }))
+            }, { allowFallback: false });
+
+            typingIndicator.style.display = 'none';
+            const data = res.data || {};
+
+            if (!attachments.length && res.ok && (data.isFaq || data.type === 'faq') && data.answer) {
+                const remoteFaq = normalizeFaqRecord({
+                    id: data.id || `faq_srv_${Date.now()}`,
+                    triggers: data.triggers || [effectiveQuestion],
+                    answer: data.answer,
+                    enabled: true
+                });
+                if (remoteFaq) await saveFaqRecord(remoteFaq);
+                const rewritten = await SmartAIRewriter.rewriteForLanguage(data.answer, 'auto', smartMeta.lang, '');
+                await typeWriterMessage(rewritten.text, null, [], '', data.queryId || queryId, rewritten.html, null);
+                return;
+            }
+
+            const remotePct = Number(data.matchPercent) || 0;
+            const remoteValid = res.ok && data.found && data.answer && !isRecordExpired(data) &&
+                (!hasMedia || remotePct >= MEDIA_MATCH_THRESHOLD || (data.sha256Match === true));
+
+            if (remoteValid) {
+                const imgs = Array.isArray(data.images) ? data.images : (data.image ? [data.image] : []);
+                const extraVideos = Array.isArray(data.mediaRefs) ? data.mediaRefs : [];
+                const extraDocs = Array.isArray(data.docTexts) ? data.docTexts.map(d => ({ category: 'document', name: d.name, mediaUrl: d.mediaUrl || '', downloadUrl: d.downloadUrl || d.mediaUrl || '', viewUrl: d.viewUrl || '', fileBase64: d.fileBase64 || '' })) : [];
+                const combinedMedia = [...imgs, ...extraVideos, ...extraDocs];
+                const hasVideo = extraVideos.some(m => m && m.category === 'video');
+                const finalRemotePct = hasVideo ? 100 : (remotePct || null);
+                const rewritten = await SmartAIRewriter.rewriteForLanguage(data.answer, data.verdict || null, smartMeta.lang, data.title || '');
+                await typeWriterMessage(rewritten.text, data.verdict || null, combinedMedia, rewritten.title, data.queryId || queryId, rewritten.html, finalRemotePct);
+            } else {
+                await typeWriterMessage(SmartVerifierEngine.smartNotFoundReply(smartMeta.lang), null, [], '', data.queryId || queryId, '', 0);
+            }
+        } catch {
+            typingIndicator.style.display = 'none';
+            await typeWriterMessage(SmartVerifierEngine.smartNotFoundReply(smartMeta.lang), null, [], '', queryId, '', 0);
+        } finally {
+            userInput.disabled = sendBtn.disabled = false;
+        }
+    }
+
+    function openLightbox(src, type = 'image', downloadUrl = '', name = '', poster = '') {
+        const safeSrc = type === 'image' ? resolveImageSource(src) : sanitizeUrl(src, true);
+        if (!safeSrc) return;
+        currentLightboxSrc = safeSrc;
+        currentLightboxType = type;
+        currentLightboxDownloadUrl = downloadUrl || safeSrc;
+        currentLightboxName = name || '';
+        currentLightboxPoster = resolveImageSource(poster || '');
+
+        const titleEl = document.getElementById('lightboxTitle');
+        if (titleEl) {
+            titleEl.textContent = name || (type === 'image' ? 'معاينة الصورة' : 'معاينة الفيديو');
+        }
+
+        const dlBtn = document.getElementById('lightboxDownloadBtn');
+        if (dlBtn) dlBtn.style.display = (type === 'image') ? 'inline-flex' : 'none';
+
+        const stage = document.getElementById('lightboxStage');
+        stage.innerHTML = '';
+
+        const driveId = extractDriveFileId(safeSrc);
+        if (type === 'embed' || (type === 'video' && driveId)) {
+            const embedUrl = type === 'embed'
+                ? safeSrc
+                : `https://drive.google.com/file/d/${encodeURIComponent(driveId)}/preview?autoplay=1&rm=minimal`;
+            const embedWrap = document.createElement('div');
+            embedWrap.className = 'video-square-card';
+            const iframe = document.createElement('iframe');
+            iframe.className = 'msg-media-iframe drive-clean';
+            iframe.src = embedUrl;
+            iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+            iframe.setAttribute('referrerpolicy', 'no-referrer');
+            iframe.allow = 'autoplay; encrypted-media; fullscreen';
+            iframe.allowFullscreen = true;
+            embedWrap.appendChild(iframe);
+            stage.appendChild(embedWrap);
+        } else if (type === 'video') {
+            const { card } = createSquareVideoCard({ src: safeSrc, poster: currentLightboxPoster });
+            stage.appendChild(card);
+        } else {
+            const { card } = createSquareImageCard(safeSrc);
+            stage.appendChild(card);
+        }
+        document.getElementById('lightbox').classList.add('open');
+    }
+
+    function forceCloseLightbox() {
+        const stage = document.getElementById('lightboxStage');
+        const activeVid = stage.querySelector('video');
+        if (activeVid) { activeVid.pause(); activeVid.removeAttribute('src'); activeVid.load(); }
+        const activeIframe = stage.querySelector('iframe');
+        if (activeIframe) { activeIframe.removeAttribute('src'); }
+        document.getElementById('lightbox').classList.remove('open');
+        stage.innerHTML = `<img id="lightboxImg" alt="">`;
+        currentLightboxSrc = '';
+        currentLightboxDownloadUrl = '';
+        currentLightboxName = '';
+    }
+
+    function closeLightbox(e) {
+        if (!(e.target.id === 'lightbox' || e.target.id === 'lightboxStage' || e.target.closest('#lightboxCloseBtn'))) return;
+        forceCloseLightbox();
+    }
+
+    function sanitizeFilename(name, fallback = 'mawthooq_image.jpg') {
+        const cleaned = String(name || '').replace(/[\\/:*?"<>|]+/g, '_').trim();
+        if (!cleaned) return fallback;
+        return /\.(jpe?g|png|webp|gif)$/i.test(cleaned) ? cleaned : `${cleaned}.jpg`;
+    }
+
+    async function triggerDirectDownload(url, filename = 'mawthooq_image.jpg') {
+        const safeUrl = sanitizeUrl(url, true);
+        if (!safeUrl) return;
+        const safeName = sanitizeFilename(filename);
+        const driveId = extractDriveFileId(safeUrl);
+        const candidates = [];
+
+        if (safeUrl.startsWith('data:') || safeUrl.startsWith('blob:')) {
+            candidates.push(safeUrl);
+        } else if (driveId) {
+            candidates.push(
+                `https://drive.google.com/uc?export=download&id=${encodeURIComponent(driveId)}`,
+                `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveId)}`
+            );
+        } else {
+            candidates.push(safeUrl);
+        }
+
+        if (safeUrl.startsWith('data:') || safeUrl.startsWith('blob:')) {
+            const a = document.createElement('a');
+            a.href = safeUrl;
+            a.download = safeName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showTxPlaque(true, 'تم بدء تحميل الصورة');
+            return;
+        }
+
+        for (const candidate of candidates) {
+            try {
+                const resp = await fetch(candidate, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+                if (!resp.ok) continue;
+                const blob = await resp.blob();
+                if (!blob || blob.size === 0) continue;
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = safeName;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+                showTxPlaque(true, 'تم تحميل الصورة على هاتفك');
+                return;
+            } catch (_) {}
+        }
+
+        const fallbackLink = document.createElement('a');
+        fallbackLink.href = candidates[0];
+        fallbackLink.download = safeName;
+        fallbackLink.rel = 'noopener noreferrer';
+        document.body.appendChild(fallbackLink);
+        fallbackLink.click();
+        fallbackLink.remove();
+    }
+
+    function downloadLightboxImage(e) {
+        e.stopPropagation();
+        if (currentLightboxType !== 'image') return;
+        const url = currentLightboxDownloadUrl || currentLightboxSrc;
+        if (!url) return;
+        triggerDirectDownload(url, currentLightboxName || `mawthooq_${Date.now()}.jpg`);
+    }
+
+    function togglePlusMenu(e) { e.stopPropagation(); const open = plusMenu.classList.toggle('open'); plusBtn.classList.toggle('active-plus', open); }
+    document.addEventListener('click', (e) => { if (!plusMenu.contains(e.target) && !plusBtn.contains(e.target)) { plusMenu.classList.remove('open'); plusBtn.classList.remove('active-plus'); } });
+    function pickFile(accept) { plusMenu.classList.remove('open'); plusBtn.classList.remove('active-plus'); const input = document.getElementById('fileInput'); input.accept = accept; input.value = ''; input.click(); }
+
+    function renderAttachmentPreview() {
+        const previewBox = document.getElementById('attachmentPreview');
+        const strip = document.getElementById('attachmentPreviewStrip');
+        const countEl = document.getElementById('attachmentPreviewCount');
+        if (!currentAttachments.length) { previewBox.classList.remove('active'); strip.innerHTML = ''; syncFormTopCorner(); return; }
+        previewBox.classList.add('active'); syncFormTopCorner();
+        countEl.textContent = `${currentAttachments.length} / ${MAX_USER_ATTACHMENTS} مرفق`;
+        const iconMap = { video: '🎬', document: '📄' };
+        strip.innerHTML = currentAttachments.map((att, idx) => {
+            const safeThumb = resolveImageSource(att.preview || att.base64 || '');
+            return `
+                <div class="att-chip">
+                    ${safeThumb ? `<img src="${escapeHtml(safeThumb)}" alt="">` : `<span>${iconMap[att.category] || '📎'}</span>`}
+                    <span class="att-chip-name">${escapeHtml(att.name)}</span>
+                    <button type="button" class="att-chip-del" onclick="removeAttachmentAt(${idx})" title="إزالة">✕</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function handleFileChange(e) {
+        const files = Array.from(e.target.files || []); e.target.value = ''; if (!files.length) return;
+        const available = Math.max(0, MAX_USER_ATTACHMENTS - currentAttachments.length);
+        const batch = files.slice(0, available);
+        for (const file of batch) { try { currentAttachments.push(await SmartVerifierEngine.prepareFile(file)); } catch (_) {} }
+        renderAttachmentPreview();
+    }
+
+    function removeAttachmentAt(index) { currentAttachments.splice(index, 1); renderAttachmentPreview(); }
+    function clearAttachment() { currentAttachments = []; document.getElementById('fileInput').value = ''; renderAttachmentPreview(); }
+
+    async function clearLocalCache() {
+        try {
+            newsIndex.length = 0;
+            const db = await openCacheDB();
+            if (db) { const tx = db.transaction('news', 'readwrite'); tx.objectStore('news').clear(); await txDone(tx); }
+            renderVaultRecentList(); updateVaultBadges();
+            document.getElementById('vaultStatus').textContent = 'تم مسح الكاش.';
+            showTxPlaque(true, 'تم مسح الكاش المحلي');
+        } catch (_) { showTxPlaque(false, 'تعذر مسح الكاش'); }
+    }
+
+    const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let voiceBaseText = '';
+
+    function resetVoiceUi(caption = '') {
+        isListening = false;
+        micBtn.classList.remove('recording');
+        voiceWaveBar.classList.remove('active');
+        if (caption) voiceLiveCaption.textContent = caption;
+        syncFormTopCorner();
+    }
+
+    function initSpeechRecognition() {
+        if (!SpeechRecognitionCtor) return null;
+        const rec = new SpeechRecognitionCtor();
+        rec.lang = 'ar-DZ';
+        rec.continuous = false;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = () => {
+            isListening = true;
+            voiceBaseText = userInput.value ? `${userInput.value.trim()} ` : '';
+            micBtn.classList.add('recording');
+            voiceWaveBar.classList.add('active');
+            voiceLiveCaption.textContent = 'جاري الاستماع...';
+            syncFormTopCorner();
+        };
+
+        rec.onresult = (e) => {
+            let interim = '';
+            let finalText = '';
+            for (let i = e.resultIndex; i < e.results.length; i++) {
+                const transcript = e.results[i][0]?.transcript || '';
+                if (e.results[i].isFinal) finalText += transcript;
+                else interim += transcript;
+            }
+            const combined = `${voiceBaseText}${finalText}${interim}`.replace(/\s+/g, ' ').trim();
+            userInput.value = combined;
+            voiceLiveCaption.textContent = combined || 'جاري الاستماع...';
+        };
+
+        rec.onerror = (e) => {
+            const errCode = e?.error || '';
+            let msg = 'تعذر التقاط الصوت';
+            if (errCode === 'not-allowed' || errCode === 'service-not-allowed') msg = 'يرجى السماح بالوصول للميكروفون';
+            else if (errCode === 'audio-capture') msg = 'لم يتم العثور على ميكروفون';
+            else if (errCode === 'no-speech') msg = 'لم يتم رصد كلام';
+            else if (errCode === 'network') msg = 'خطأ في شبكة التعرف الصوتي';
+            resetVoiceUi(msg);
+            showTxPlaque(false, msg);
+        };
+
+        rec.onend = () => {
+            resetVoiceUi('اكتمل الاستماع');
+        };
+        return rec;
+    }
+
+    function stopVoiceInput() {
+        const activeRec = recognition;
+        resetVoiceUi('تم الإيقاف');
+        if (activeRec) {
+            try { activeRec.abort(); } catch (_) {
+                try { activeRec.stop(); } catch (_) {}
+            }
+        }
+    }
+
+    async function toggleVoiceInput() {
+        if (!SpeechRecognitionCtor) {
+            showTxPlaque(false, 'المتصفح لا يدعم الإدخال الصوتي');
+            return;
+        }
+        if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+            showTxPlaque(false, 'الميكروفون يتطلب اتصالاً آمناً HTTPS');
+            return;
+        }
+        if (isListening) {
+            stopVoiceInput();
+            return;
+        }
+
+        try {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                stream.getTracks().forEach(t => t.stop());
+            }
+        } catch (_) {
+            resetVoiceUi('يرجى السماح بالوصول للميكروفون');
+            showTxPlaque(false, 'تم رفض صلاحية الميكروفون');
+            return;
+        }
+
+        try {
+            recognition = initSpeechRecognition();
+            recognition.start();
+        } catch (_) {
+            resetVoiceUi('تعذر تشغيل الميكروفون');
+            showTxPlaque(false, 'تعذر تشغيل الميكروفون');
+        }
+    }
+
+    (async function boot() {
+        fitBrandSubToTitle();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBrandSubToTitle);
+        window.addEventListener('resize', fitBrandSubToTitle);
+        updateExpiryPreview(); await loadAllNewsRecords(); await loadFaqRecords(); await syncFromSheet(false);
+    })();
+
+    (function initSmartBackground() {
+        const canvas = document.getElementById('smartBgCanvas'); if (!canvas) return;
+        const ctx = canvas.getContext('2d'); let w = 0, h = 0, dpr = 1, nodes = [];
+        function getPalette() { const isDark = document.documentElement.getAttribute('data-theme') === 'dark'; return isDark ? { node: '96, 165, 250', link: '59, 130, 246', nodeAlpha: 0.7, linkAlpha: 0.22 } : { node: '37, 99, 235', link: '37, 99, 235', nodeAlpha: 0.58, linkAlpha: 0.18 }; }
+        function resize() { dpr = Math.min(window.devicePixelRatio || 1, 2); w = window.innerWidth; h = window.innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); const count = Math.min(36, Math.max(14, Math.floor((w * h) / 30000))); nodes = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28, r: Math.random() * 1.3 + 1.0 })); }
+        function draw() {
+            if (document.hidden) { requestAnimationFrame(draw); return; }
+            ctx.clearRect(0, 0, w, h); const p = getPalette();
+            for (const n of nodes) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > w) n.vx *= -1; if (n.y < 0 || n.y > h) n.vy *= -1; }
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+                    if (d < 120) { ctx.strokeStyle = `rgba(${p.link}, ${((1 - d / 120) * p.linkAlpha).toFixed(3)})`; ctx.lineWidth = 0.85; ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke(); }
+                }
+            }
+            for (const n of nodes) { ctx.fillStyle = `rgba(${p.node}, ${p.nodeAlpha})`; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill(); }
+            requestAnimationFrame(draw);
+        }
+        window.addEventListener('resize', resize); resize(); draw();
+    })();
+</script>
+</body>
+</html>
